@@ -1,41 +1,244 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# NetOps Field - Project Rules
 
-## Expo has changed — do not trust your training data
+## Project
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+Name:
+NetOps Field: QR Tabanlı Ağ Arıza ve Bakım Takip Uygulaması
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+Purpose:
+NetOps Field is a mobile application for field technicians to identify network devices with QR codes and manage fault and maintenance workflows step by step.
 
-## Commands
+The project is NOT primarily an inventory or device manual application.
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+The core of the project is:
+QR/device identification -> fault or maintenance workflow -> checks/intervention -> result -> history/dashboard.
 
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
-```
+---
 
-Run lint and typecheck before declaring any task done.
+## Course Context
 
-## Navigation & Routing
+This is a university Mobile Application Development course project.
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+The project must remain:
+- understandable by the student,
+- demonstrable on a real mobile device,
+- appropriate for a course project,
+- incrementally developed,
+- simple enough to explain during presentation.
 
-## Building with EAS
+Do not introduce unnecessary enterprise architecture.
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+---
 
-## Rules
+## Technology Stack
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+Use:
+
+- React Native
+- Expo SDK 58
+- JavaScript
+- React Navigation
+- Expo SQLite
+- Expo Camera
+- Expo Image Picker
+- Expo Notifications
+
+Additional Expo-compatible packages may only be added when they are necessary for an approved feature.
+
+Use `npx expo install` for Expo-related packages whenever possible.
+
+---
+
+## Do Not Introduce
+
+Do NOT add any of the following unless explicitly requested:
+
+- TypeScript
+- Expo Router
+- Firebase
+- Supabase
+- .NET backend
+- REST backend
+- cloud database
+- authentication system
+- multi-user/RBAC system
+- AI/LLM features
+- SSH
+- SNMP
+- NetFlow
+- network discovery
+- live device monitoring
+- remote configuration
+- NMS functionality
+
+Do not convert the project into a network monitoring or network management system.
+
+---
+
+## Core Features
+
+The planned MVP consists of:
+
+1. Dashboard
+2. Device list
+3. Device details
+4. QR-based device identification
+5. Port/VLAN information
+6. Fault records
+7. Rule-based branching troubleshooting
+8. Intervention/result recording
+9. Device fault and maintenance timeline
+10. Maintenance checklist
+11. Maintenance history
+12. Upcoming/overdue maintenance notifications
+13. Photo attachment for fault/maintenance records
+14. Offline-first SQLite storage
+
+---
+
+## Main Workflow
+
+The primary demonstration workflow must be:
+
+QR Scan
+-> Device Detail
+-> Create Fault
+-> Select Fault Type
+-> Branching Troubleshooting Steps
+-> Record Intervention
+-> Add Result / Note / Optional Photo
+-> Mark Fault Open or Resolved
+-> Save to Device Timeline
+-> Update Dashboard
+
+Inventory data supports this workflow; inventory is not the main product.
+
+---
+
+## Troubleshooting Rules
+
+Troubleshooting must be rule-based and branching.
+
+Initial fault scenarios:
+
+1. Portta bağlantı yok
+2. Ağ erişimi yok
+3. Cihaz açılmıyor
+4. Uplink problemi
+
+Different answers must be able to lead to different next steps or results.
+
+Do not present troubleshooting as automatic diagnosis.
+
+Use wording such as:
+- "kontrol edilmesi önerilir"
+- "olası neden"
+- "doğrulama önerilir"
+
+Avoid definitive claims when the application has no real network telemetry.
+
+---
+
+## Demo Data
+
+Initial demo devices:
+
+- SW-LAB-01 - Switch
+- AP-LAB-01 - Access Point
+- RTR-LAB-01 - Router
+
+QR codes may identify demo devices created for the project.
+
+Do not pretend demo devices are connected to a real production network.
+
+---
+
+## Data Storage
+
+The main planned entities are:
+
+- devices
+- ports
+- faults
+- fault_answers
+- maintenance_logs
+- photos
+
+Store photo file URI/path in SQLite.
+Do not store image binary data directly in the database.
+
+Troubleshooting definitions should initially remain in JavaScript data/config files rather than SQLite.
+
+---
+
+## Development Order
+
+Development must proceed incrementally.
+
+Phase 0:
+Environment and project health
+
+Phase 1:
+Navigation and screen skeleton
+
+Phase 2:
+Demo devices and device/port/VLAN views
+
+Phase 3:
+Fault records and branching troubleshooting
+
+Phase 4:
+SQLite persistence and timeline
+
+Phase 5:
+QR scanning and photos
+
+Phase 6:
+Maintenance and notifications
+
+Phase 7:
+Dashboard, testing and final demo
+
+Do not implement later phases before the current phase is working.
+
+---
+
+## Coding Rules
+
+- Keep code simple and readable.
+- Prefer small reusable components.
+- Use meaningful English file and variable names.
+- UI text may be Turkish.
+- Do not over-engineer.
+- Do not create abstractions without a clear need.
+- Do not add dependencies without explaining why they are needed.
+- Do not modify unrelated files when implementing one feature.
+- Do not replace working architecture without explicit permission.
+- Preserve compatibility with Expo SDK 58.
+- Keep the application runnable after every development step.
+
+---
+
+## Verification
+
+After meaningful dependency or configuration changes, verify with:
+
+`npx expo-doctor@latest`
+
+The Android emulator and physical phone should be used regularly during development.
+
+A feature is not considered complete only because the code compiles.
+Its user flow must also be tested.
+
+---
+
+## Current Status
+
+- Expo SDK 58 project created successfully.
+- Expo Doctor: 20/20 checks passed.
+- Android Pixel 8 emulator connected successfully.
+- Expo Go 58 installed.
+- Blank React Native application successfully opened on the emulator.
+
+Next milestone:
+Create the initial navigation and NetOps Field screen skeleton.
