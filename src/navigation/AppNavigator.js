@@ -2,6 +2,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import DashboardScreen from '../screens/DashboardScreen';
+import DeviceDetailScreen from '../screens/DeviceDetailScreen';
 import DevicesScreen from '../screens/DevicesScreen';
 import FaultsScreen from '../screens/FaultsScreen';
 import MaintenanceScreen from '../screens/MaintenanceScreen';
@@ -22,6 +23,11 @@ export default function AppNavigator() {
           name="Devices"
           component={DevicesScreen}
           options={{ title: 'Cihazlar' }}
+        />
+        <Stack.Screen
+          name="DeviceDetail"
+          component={DeviceDetailScreen}
+          options={{ title: 'Cihaz Detayı' }}
         />
         <Stack.Screen
           name="QRScan"
