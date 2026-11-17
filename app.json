@@ -13,7 +13,22 @@
       "package": "com.onuralkan.netopsfield"
     },
     "plugins": [
-      "expo-sqlite"
-    ]
+  "expo-sqlite",
+  [
+    "expo-camera",
+    {
+      "cameraPermission": "NetOps Field QR kodlarını taramak için kameraya erişir.",
+      "barcodeScannerEnabled": true
+    }
+  ],
+  [
+    "expo-image-picker",
+    {
+      "photosPermission": "NetOps Field arıza kayıtlarına fotoğraf eklemek için fotoğraflarınıza erişir.",
+      "cameraPermission": "NetOps Field arıza kayıtlarına fotoğraf eklemek için kameraya erişir.",
+      "microphonePermission": false
+    }
+  ]
+]
   }
 }
