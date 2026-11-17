@@ -11,6 +11,9 @@
     },
     "android": {
       "package": "com.onuralkan.netopsfield"
-    }
+    },
+    "plugins": [
+      "expo-sqlite"
+    ]
   }
 }
