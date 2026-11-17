@@ -5,7 +5,7 @@ import demoDevices from '../data/demoDevices';
 import { getFaultTypeById } from '../data/troubleshootingRules';
 
 export default function TroubleshootingScreen({ navigation, route }) {
-  const { deviceId, faultTypeId } = route.params;
+  const { deviceId, faultTypeId, startedAt } = route.params;
   const device = demoDevices.find((item) => item.id === deviceId);
   const faultType = getFaultTypeById(faultTypeId);
 
@@ -13,6 +13,7 @@ export default function TroubleshootingScreen({ navigation, route }) {
     faultType ? faultType.startStepId : null
   );
   const [checkNumber, setCheckNumber] = useState(1);
+  const [answers, setAnswers] = useState([]);
 
   if (!device || !faultType || !currentStepId) {
     return (
@@ -32,22 +33,36 @@ export default function TroubleshootingScreen({ navigation, route }) {
     );
   }
 
-  function handleAnswer(answer) {
-    const next = answer === 'yes' ? currentStep.yesNext : currentStep.noNext;
+  function handleAnswer(answerKey) {
+    const answerText = answerKey === 'yes' ? 'Evet' : 'Hayır';
+    const next = answerKey === 'yes' ? currentStep.yesNext : currentStep.noNext;
 
     if (!next) {
       return;
     }
+
+    const nextAnswers = [
+      ...answers,
+      {
+        stepId: currentStep.id,
+        question: currentStep.question,
+        answer: answerText,
+        sequenceNo: answers.length + 1,
+      },
+    ];
 
     if (next.type === 'result') {
       navigation.navigate('FaultResult', {
         deviceId,
         faultTypeId,
         resultId: next.id,
+        startedAt,
+        answers: nextAnswers,
       });
       return;
     }
 
+    setAnswers(nextAnswers);
     setCurrentStepId(next.id);
     setCheckNumber((value) => value + 1);
   }
@@ -75,7 +90,9 @@ export default function TroubleshootingScreen({ navigation, route }) {
           style={[styles.answerButton, styles.answerButtonSecondary]}
           onPress={() => handleAnswer('no')}
         >
-          <Text style={[styles.answerButtonText, styles.answerButtonTextSecondary]}>
+          <Text
+            style={[styles.answerButtonText, styles.answerButtonTextSecondary]}
+          >
             Hayır
           </Text>
         </Pressable>

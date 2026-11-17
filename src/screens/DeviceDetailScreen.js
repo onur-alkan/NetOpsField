@@ -36,6 +36,13 @@ export default function DeviceDetailScreen({ navigation, route }) {
         <Text style={styles.faultButtonText}>Arıza Kaydı Oluştur</Text>
       </Pressable>
 
+      <Pressable
+        style={styles.historyButton}
+        onPress={() => navigation.navigate('DeviceTimeline', { deviceId })}
+      >
+        <Text style={styles.historyButtonText}>Geçmiş</Text>
+      </Pressable>
+
       <Text style={styles.sectionTitle}>Port / VLAN Bilgileri</Text>
 
       {hasPorts ? (
@@ -94,10 +101,24 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingVertical: 16,
     alignItems: 'center',
-    marginBottom: 28,
+    marginBottom: 12,
   },
   faultButtonText: {
     color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  historyButton: {
+    backgroundColor: '#ffffff',
+    borderRadius: 10,
+    paddingVertical: 16,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#dde3ea',
+    marginBottom: 28,
+  },
+  historyButtonText: {
+    color: '#1a2332',
     fontSize: 16,
     fontWeight: '700',
   },

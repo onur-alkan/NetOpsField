@@ -7,18 +7,26 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSQLiteContext } from 'expo-sqlite';
 
 import demoDevices from '../data/demoDevices';
+import { saveFault } from '../database/faultRepository';
 import { getFaultTypeById } from '../data/troubleshootingRules';
 
 export default function FaultResultScreen({ navigation, route }) {
-  const { deviceId, faultTypeId, resultId } = route.params;
+  const { deviceId, faultTypeId, resultId, startedAt, answers = [] } =
+    route.params;
+  const db = useSQLiteContext();
+
   const device = demoDevices.find((item) => item.id === deviceId);
   const faultType = getFaultTypeById(faultTypeId);
   const result = faultType?.results?.[resultId];
 
   const [note, setNote] = useState('');
   const [status, setStatus] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   if (!device || !faultType || !result) {
     return (
@@ -26,6 +34,45 @@ export default function FaultResultScreen({ navigation, route }) {
         <Text style={styles.emptyText}>Sonuç bulunamadı.</Text>
       </View>
     );
+  }
+
+  async function handleComplete() {
+    if (!status || saving || saved) {
+      return;
+    }
+
+    setSaving(true);
+    setErrorMessage('');
+
+    try {
+      const completedAt = new Date().toISOString();
+
+      await saveFault(
+        db,
+        {
+          deviceId,
+          faultTypeId,
+          faultTypeTitle: faultType.title,
+          resultId,
+          resultTitle: result.title,
+          resultDescription: result.description,
+          recommendation: result.recommendation,
+          interventionNote: note.trim(),
+          status,
+          startedAt: startedAt || completedAt,
+          completedAt,
+        },
+        answers
+      );
+
+      setSaved(true);
+      navigation.navigate('DeviceDetail', { deviceId });
+    } catch (error) {
+      setErrorMessage(
+        'Kayıt kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.'
+      );
+      setSaving(false);
+    }
   }
 
   return (
@@ -54,6 +101,7 @@ export default function FaultResultScreen({ navigation, route }) {
         placeholderTextColor="#8a97a6"
         value={note}
         onChangeText={setNote}
+        editable={!saving}
       />
 
       <Text style={styles.sectionTitle}>Durum</Text>
@@ -63,7 +111,7 @@ export default function FaultResultScreen({ navigation, route }) {
             styles.statusButton,
             status === 'resolved' && styles.statusButtonSelected,
           ]}
-          onPress={() => setStatus('resolved')}
+          onPress={() => !saving && setStatus('resolved')}
         >
           <Text
             style={[
@@ -80,7 +128,7 @@ export default function FaultResultScreen({ navigation, route }) {
             styles.statusButton,
             status === 'open' && styles.statusButtonSelected,
           ]}
-          onPress={() => setStatus('open')}
+          onPress={() => !saving && setStatus('open')}
         >
           <Text
             style={[
@@ -106,19 +154,27 @@ export default function FaultResultScreen({ navigation, route }) {
             Not: {note.trim() ? note.trim() : 'Not girilmedi'}
           </Text>
           <Text style={styles.summaryNote}>
-            Bu oturumdaki sonuç henüz kalıcı olarak kaydedilmez.
+            Tamamla ile kayıt SQLite veritabanına kaydedilecektir.
           </Text>
         </View>
       ) : null}
 
+      {errorMessage ? (
+        <Text style={styles.errorText}>{errorMessage}</Text>
+      ) : null}
+
       {status ? (
         <Pressable
-          style={styles.primaryButton}
-          onPress={() =>
-            navigation.navigate('DeviceDetail', { deviceId })
-          }
+          style={[
+            styles.primaryButton,
+            (saving || saved) && styles.primaryButtonDisabled,
+          ]}
+          onPress={handleComplete}
+          disabled={saving || saved}
         >
-          <Text style={styles.primaryButtonText}>Tamamla</Text>
+          <Text style={styles.primaryButtonText}>
+            {saved ? 'Kaydedildi' : saving ? 'Kaydediliyor...' : 'Tamamla'}
+          </Text>
         </Pressable>
       ) : null}
     </ScrollView>
@@ -252,11 +308,20 @@ const styles = StyleSheet.create({
     color: '#5a6a7a',
     lineHeight: 20,
   },
+  errorText: {
+    fontSize: 14,
+    color: '#a33a3a',
+    lineHeight: 20,
+    marginBottom: 12,
+  },
   primaryButton: {
     backgroundColor: '#2f5f9e',
     borderRadius: 10,
     paddingVertical: 16,
     alignItems: 'center',
+  },
+  primaryButtonDisabled: {
+    opacity: 0.7,
   },
   primaryButtonText: {
     color: '#ffffff',

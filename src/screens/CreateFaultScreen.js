@@ -18,6 +18,16 @@ export default function CreateFaultScreen({ navigation, route }) {
     );
   }
 
+  function handleStart() {
+    const startedAt = new Date().toISOString();
+
+    navigation.navigate('Troubleshooting', {
+      deviceId,
+      faultTypeId: selectedFaultTypeId,
+      startedAt,
+    });
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Arıza Kaydı Oluştur</Text>
@@ -45,15 +55,7 @@ export default function CreateFaultScreen({ navigation, route }) {
       </View>
 
       {selectedFaultTypeId ? (
-        <Pressable
-          style={styles.primaryButton}
-          onPress={() =>
-            navigation.navigate('Troubleshooting', {
-              deviceId,
-              faultTypeId: selectedFaultTypeId,
-            })
-          }
-        >
+        <Pressable style={styles.primaryButton} onPress={handleStart}>
           <Text style={styles.primaryButtonText}>Kontrole Başla</Text>
         </Pressable>
       ) : null}
