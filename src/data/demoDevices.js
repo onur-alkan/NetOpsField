@@ -9,6 +9,7 @@ const demoDevices = [
     location: 'Ağ Laboratuvarı',
     rack: 'R01',
     status: 'Aktif',
+    qrCode: 'NETOPS:SW-LAB-01',
     ports: [
       {
         number: 1,
@@ -46,6 +47,7 @@ const demoDevices = [
     location: 'Ağ Laboratuvarı',
     rack: 'Tavan',
     status: 'Aktif',
+    qrCode: 'NETOPS:AP-LAB-01',
     ports: [],
   },
   {
@@ -58,8 +60,10 @@ const demoDevices = [
     location: 'Sistem Odası',
     rack: 'R01',
     status: 'Aktif',
+    qrCode: 'NETOPS:RTR-LAB-01',
     ports: [],
   },
 ];
+
 
 export default demoDevices;

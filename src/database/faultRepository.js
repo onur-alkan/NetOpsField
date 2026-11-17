@@ -1,4 +1,4 @@
-export async function saveFault(db, fault, answers) {
+export async function saveFault(db, fault, answers, photo = null) {
   let faultId = null;
 
   await db.withExclusiveTransactionAsync(async (txn) => {
@@ -51,9 +51,45 @@ export async function saveFault(db, fault, answers) {
         ]
       );
     }
+
+    if (photo) {
+      await txn.runAsync(
+        `INSERT INTO photos (
+          device_id,
+          fault_id,
+          uri,
+          created_at
+        ) VALUES (?, ?, ?, ?)`,
+        [photo.deviceId, faultId, photo.uri, photo.createdAt]
+      );
+    }
   });
 
   return faultId;
+}
+
+export async function saveFaultPhoto(db, photo) {
+  const result = await db.runAsync(
+    `INSERT INTO photos (
+      device_id,
+      fault_id,
+      uri,
+      created_at
+    ) VALUES (?, ?, ?, ?)`,
+    [photo.deviceId, photo.faultId, photo.uri, photo.createdAt]
+  );
+
+  return result.lastInsertRowId;
+}
+
+export async function getPhotosByFault(db, faultId) {
+  return db.getAllAsync(
+    `SELECT *
+     FROM photos
+     WHERE fault_id = ?
+     ORDER BY id ASC`,
+    [faultId]
+  );
 }
 
 export async function getAllFaults(db) {

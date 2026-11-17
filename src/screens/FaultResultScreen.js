@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -7,11 +8,13 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useSQLiteContext } from 'expo-sqlite';
 
 import demoDevices from '../data/demoDevices';
 import { saveFault } from '../database/faultRepository';
 import { getFaultTypeById } from '../data/troubleshootingRules';
+import { persistFaultPhoto } from '../utils/photoStorage';
 
 export default function FaultResultScreen({ navigation, route }) {
   const { deviceId, faultTypeId, resultId, startedAt, answers = [] } =
@@ -24,6 +27,8 @@ export default function FaultResultScreen({ navigation, route }) {
 
   const [note, setNote] = useState('');
   const [status, setStatus] = useState(null);
+  const [photoUri, setPhotoUri] = useState(null);
+  const [showPhotoActions, setShowPhotoActions] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -36,6 +41,46 @@ export default function FaultResultScreen({ navigation, route }) {
     );
   }
 
+  async function takePhoto() {
+    setErrorMessage('');
+
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+
+    if (!permission.granted) {
+      setErrorMessage('Fotoğraf çekmek için kamera izni gerekli.');
+      return;
+    }
+
+    const resultPicker = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images'],
+      quality: 0.8,
+    });
+
+    if (!resultPicker.canceled && resultPicker.assets?.[0]?.uri) {
+      setPhotoUri(resultPicker.assets[0].uri);
+      setShowPhotoActions(false);
+    }
+  }
+
+  async function pickFromGallery() {
+    setErrorMessage('');
+
+    const resultPicker = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.8,
+    });
+
+    if (!resultPicker.canceled && resultPicker.assets?.[0]?.uri) {
+      setPhotoUri(resultPicker.assets[0].uri);
+      setShowPhotoActions(false);
+    }
+  }
+
+  function removePhoto() {
+    setPhotoUri(null);
+    setShowPhotoActions(false);
+  }
+
   async function handleComplete() {
     if (!status || saving || saved) {
       return;
@@ -46,6 +91,11 @@ export default function FaultResultScreen({ navigation, route }) {
 
     try {
       const completedAt = new Date().toISOString();
+      let persistentPhotoUri = null;
+
+      if (photoUri) {
+        persistentPhotoUri = await persistFaultPhoto(photoUri);
+      }
 
       await saveFault(
         db,
@@ -62,14 +112,21 @@ export default function FaultResultScreen({ navigation, route }) {
           startedAt: startedAt || completedAt,
           completedAt,
         },
-        answers
+        answers,
+        persistentPhotoUri
+          ? {
+              deviceId,
+              uri: persistentPhotoUri,
+              createdAt: completedAt,
+            }
+          : null
       );
 
       setSaved(true);
       navigation.navigate('DeviceDetail', { deviceId });
     } catch (error) {
       setErrorMessage(
-        'Kayıt kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.'
+        'Kayıt veya fotoğraf kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.'
       );
       setSaving(false);
     }
@@ -101,8 +158,60 @@ export default function FaultResultScreen({ navigation, route }) {
         placeholderTextColor="#8a97a6"
         value={note}
         onChangeText={setNote}
-        editable={!saving}
+        editable={!saving && !saved}
       />
+
+      <Text style={styles.sectionTitle}>Fotoğraf (isteğe bağlı)</Text>
+
+      {!photoUri ? (
+        <Pressable
+          style={styles.secondaryButton}
+          onPress={() => !saving && !saved && setShowPhotoActions(true)}
+          disabled={saving || saved}
+        >
+          <Text style={styles.secondaryButtonText}>Fotoğraf Ekle</Text>
+        </Pressable>
+      ) : (
+        <View style={styles.photoPreviewBox}>
+          <Image source={{ uri: photoUri }} style={styles.photoPreview} />
+          <View style={styles.photoActionsRow}>
+            <Pressable
+              style={styles.secondaryButton}
+              onPress={() => !saving && !saved && setShowPhotoActions(true)}
+              disabled={saving || saved}
+            >
+              <Text style={styles.secondaryButtonText}>Değiştir</Text>
+            </Pressable>
+            <Pressable
+              style={styles.dangerButton}
+              onPress={() => !saving && !saved && removePhoto()}
+              disabled={saving || saved}
+            >
+              <Text style={styles.dangerButtonText}>Kaldır</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
+
+      {showPhotoActions && !saving && !saved ? (
+        <View style={styles.photoChoiceBox}>
+          <Pressable style={styles.primaryButton} onPress={takePhoto}>
+            <Text style={styles.primaryButtonText}>Fotoğraf Çek</Text>
+          </Pressable>
+          <Pressable
+            style={[styles.primaryButton, styles.galleryButton]}
+            onPress={pickFromGallery}
+          >
+            <Text style={styles.primaryButtonText}>Galeriden Seç</Text>
+          </Pressable>
+          <Pressable
+            style={styles.secondaryButton}
+            onPress={() => setShowPhotoActions(false)}
+          >
+            <Text style={styles.secondaryButtonText}>Vazgeç</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <Text style={styles.sectionTitle}>Durum</Text>
       <View style={styles.statusRow}>
@@ -111,7 +220,7 @@ export default function FaultResultScreen({ navigation, route }) {
             styles.statusButton,
             status === 'resolved' && styles.statusButtonSelected,
           ]}
-          onPress={() => !saving && setStatus('resolved')}
+          onPress={() => !saving && !saved && setStatus('resolved')}
         >
           <Text
             style={[
@@ -128,7 +237,7 @@ export default function FaultResultScreen({ navigation, route }) {
             styles.statusButton,
             status === 'open' && styles.statusButtonSelected,
           ]}
-          onPress={() => !saving && setStatus('open')}
+          onPress={() => !saving && !saved && setStatus('open')}
         >
           <Text
             style={[
@@ -152,6 +261,9 @@ export default function FaultResultScreen({ navigation, route }) {
           </Text>
           <Text style={styles.summaryLine}>
             Not: {note.trim() ? note.trim() : 'Not girilmedi'}
+          </Text>
+          <Text style={styles.summaryLine}>
+            Fotoğraf: {photoUri ? 'Eklendi' : 'Yok'}
           </Text>
           <Text style={styles.summaryNote}>
             Tamamla ile kayıt SQLite veritabanına kaydedilecektir.
@@ -256,6 +368,24 @@ const styles = StyleSheet.create({
     color: '#1a2332',
     marginBottom: 12,
   },
+  photoPreviewBox: {
+    marginBottom: 12,
+  },
+  photoPreview: {
+    width: '100%',
+    height: 220,
+    borderRadius: 10,
+    backgroundColor: '#dde3ea',
+    marginBottom: 12,
+  },
+  photoActionsRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  photoChoiceBox: {
+    gap: 10,
+    marginBottom: 12,
+  },
   statusRow: {
     flexDirection: 'row',
     gap: 12,
@@ -319,6 +449,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingVertical: 16,
     alignItems: 'center',
+    marginBottom: 10,
+  },
+  galleryButton: {
+    backgroundColor: '#3a6fad',
   },
   primaryButtonDisabled: {
     opacity: 0.7,
@@ -327,6 +461,36 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 16,
     fontWeight: '700',
+  },
+  secondaryButton: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#dde3ea',
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  secondaryButtonText: {
+    color: '#1a2332',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  dangerButton: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#d9a0a0',
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  dangerButtonText: {
+    color: '#a33a3a',
+    fontSize: 15,
+    fontWeight: '600',
   },
   emptyText: {
     fontSize: 15,

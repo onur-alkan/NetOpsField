@@ -27,5 +27,14 @@ export default async function initializeDatabase(db) {
       sequence_no INTEGER NOT NULL,
       FOREIGN KEY (fault_id) REFERENCES faults(id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS photos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      device_id TEXT NOT NULL,
+      fault_id INTEGER NOT NULL,
+      uri TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (fault_id) REFERENCES faults(id) ON DELETE CASCADE
+    );
   `);
 }

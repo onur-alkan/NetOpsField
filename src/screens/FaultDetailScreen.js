@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -9,7 +10,11 @@ import {
 import { useSQLiteContext } from 'expo-sqlite';
 
 import demoDevices from '../data/demoDevices';
-import { getFaultAnswers, getFaultById } from '../database/faultRepository';
+import {
+  getFaultAnswers,
+  getFaultById,
+  getPhotosByFault,
+} from '../database/faultRepository';
 
 function formatDateTime(isoString) {
   if (!isoString) {
@@ -34,6 +39,7 @@ export default function FaultDetailScreen({ route }) {
 
   const [fault, setFault] = useState(null);
   const [answers, setAnswers] = useState([]);
+  const [photo, setPhoto] = useState(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -47,6 +53,7 @@ export default function FaultDetailScreen({ route }) {
       try {
         const faultRow = await getFaultById(db, faultId);
         const answerRows = await getFaultAnswers(db, faultId);
+        const photoRows = await getPhotosByFault(db, faultId);
 
         if (!active) {
           return;
@@ -56,11 +63,13 @@ export default function FaultDetailScreen({ route }) {
           setErrorMessage('Arıza kaydı bulunamadı.');
           setFault(null);
           setAnswers([]);
+          setPhoto(null);
           return;
         }
 
         setFault(faultRow);
         setAnswers(answerRows);
+        setPhoto(photoRows.length > 0 ? photoRows[0] : null);
       } catch (error) {
         if (active) {
           setErrorMessage('Arıza detayı yüklenirken bir hata oluştu.');
@@ -133,6 +142,13 @@ export default function FaultDetailScreen({ route }) {
 
       <Text style={styles.sectionTitle}>Yapılan müdahale / not</Text>
       <Text style={styles.bodyText}>{noteText}</Text>
+
+      {photo?.uri ? (
+        <>
+          <Text style={styles.sectionTitle}>Müdahale Fotoğrafı</Text>
+          <Image source={{ uri: photo.uri }} style={styles.photo} />
+        </>
+      ) : null}
 
       <Text style={styles.sectionTitle}>Yapılan Kontroller</Text>
 
@@ -222,6 +238,13 @@ const styles = StyleSheet.create({
     color: '#5a6a7a',
     lineHeight: 22,
     marginBottom: 12,
+  },
+  photo: {
+    width: '100%',
+    height: 240,
+    borderRadius: 10,
+    backgroundColor: '#dde3ea',
+    marginBottom: 16,
   },
   answerCard: {
     backgroundColor: '#ffffff',
