@@ -1,8 +1,8 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import demoDevices from '../data/demoDevices';
 
-export default function DeviceDetailScreen({ route }) {
+export default function DeviceDetailScreen({ navigation, route }) {
   const { deviceId } = route.params;
   const device = demoDevices.find((item) => item.id === deviceId);
 
@@ -28,6 +28,13 @@ export default function DeviceDetailScreen({ route }) {
         <InfoRow label="Rack" value={device.rack} />
         <InfoRow label="Durum" value={device.status} last />
       </View>
+
+      <Pressable
+        style={styles.faultButton}
+        onPress={() => navigation.navigate('CreateFault', { deviceId })}
+      >
+        <Text style={styles.faultButtonText}>Arıza Kaydı Oluştur</Text>
+      </Pressable>
 
       <Text style={styles.sectionTitle}>Port / VLAN Bilgileri</Text>
 
@@ -80,7 +87,19 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderWidth: 1,
     borderColor: '#dde3ea',
+    marginBottom: 16,
+  },
+  faultButton: {
+    backgroundColor: '#2f5f9e',
+    borderRadius: 10,
+    paddingVertical: 16,
+    alignItems: 'center',
     marginBottom: 28,
+  },
+  faultButtonText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '700',
   },
   sectionTitle: {
     fontSize: 18,

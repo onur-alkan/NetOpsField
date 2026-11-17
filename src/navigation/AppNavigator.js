@@ -1,12 +1,15 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import CreateFaultScreen from '../screens/CreateFaultScreen';
 import DashboardScreen from '../screens/DashboardScreen';
 import DeviceDetailScreen from '../screens/DeviceDetailScreen';
 import DevicesScreen from '../screens/DevicesScreen';
+import FaultResultScreen from '../screens/FaultResultScreen';
 import FaultsScreen from '../screens/FaultsScreen';
 import MaintenanceScreen from '../screens/MaintenanceScreen';
 import QRScanScreen from '../screens/QRScanScreen';
+import TroubleshootingScreen from '../screens/TroubleshootingScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -28,6 +31,21 @@ export default function AppNavigator() {
           name="DeviceDetail"
           component={DeviceDetailScreen}
           options={{ title: 'Cihaz Detayı' }}
+        />
+        <Stack.Screen
+          name="CreateFault"
+          component={CreateFaultScreen}
+          options={{ title: 'Arıza Kaydı' }}
+        />
+        <Stack.Screen
+          name="Troubleshooting"
+          component={TroubleshootingScreen}
+          options={{ title: 'Kontrol Adımları' }}
+        />
+        <Stack.Screen
+          name="FaultResult"
+          component={FaultResultScreen}
+          options={{ title: 'Kontrol Sonucu' }}
         />
         <Stack.Screen
           name="QRScan"

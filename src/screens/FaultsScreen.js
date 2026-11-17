@@ -5,7 +5,8 @@ export default function FaultsScreen() {
     <View style={styles.container}>
       <Text style={styles.title}>Arızalar</Text>
       <Text style={styles.description}>
-        Bu ekranda arıza kayıtları ve sorun giderme adımları yer alacaktır.
+        Arıza kayıtlarının kalıcı geçmişi SQLite entegrasyonundan sonra burada
+        listelenecektir.
       </Text>
     </View>
   );

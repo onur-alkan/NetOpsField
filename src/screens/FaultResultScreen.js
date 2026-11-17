@@ -1,0 +1,272 @@
+import { useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+
+import demoDevices from '../data/demoDevices';
+import { getFaultTypeById } from '../data/troubleshootingRules';
+
+export default function FaultResultScreen({ navigation, route }) {
+  const { deviceId, faultTypeId, resultId } = route.params;
+  const device = demoDevices.find((item) => item.id === deviceId);
+  const faultType = getFaultTypeById(faultTypeId);
+  const result = faultType?.results?.[resultId];
+
+  const [note, setNote] = useState('');
+  const [status, setStatus] = useState(null);
+
+  if (!device || !faultType || !result) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.emptyText}>Sonuç bulunamadı.</Text>
+      </View>
+    );
+  }
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <Text style={styles.title}>Kontrol Sonucu</Text>
+
+      <View style={styles.infoCard}>
+        <InfoRow label="Cihaz" value={device.name} />
+        <InfoRow label="Arıza türü" value={faultType.title} />
+        <InfoRow label="Sonuç" value={result.title} last />
+      </View>
+
+      <Text style={styles.sectionTitle}>Açıklama</Text>
+      <Text style={styles.bodyText}>{result.description}</Text>
+
+      <Text style={styles.sectionTitle}>Öneri</Text>
+      <Text style={styles.bodyText}>{result.recommendation}</Text>
+
+      <Text style={styles.sectionTitle}>Yapılan müdahale / not</Text>
+      <TextInput
+        style={styles.input}
+        multiline
+        numberOfLines={4}
+        textAlignVertical="top"
+        placeholder="Kısa not yazın..."
+        placeholderTextColor="#8a97a6"
+        value={note}
+        onChangeText={setNote}
+      />
+
+      <Text style={styles.sectionTitle}>Durum</Text>
+      <View style={styles.statusRow}>
+        <Pressable
+          style={[
+            styles.statusButton,
+            status === 'resolved' && styles.statusButtonSelected,
+          ]}
+          onPress={() => setStatus('resolved')}
+        >
+          <Text
+            style={[
+              styles.statusButtonText,
+              status === 'resolved' && styles.statusButtonTextSelected,
+            ]}
+          >
+            Çözüldü
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={[
+            styles.statusButton,
+            status === 'open' && styles.statusButtonSelected,
+          ]}
+          onPress={() => setStatus('open')}
+        >
+          <Text
+            style={[
+              styles.statusButtonText,
+              status === 'open' && styles.statusButtonTextSelected,
+            ]}
+          >
+            Açık Kaldı
+          </Text>
+        </Pressable>
+      </View>
+
+      {status ? (
+        <View style={styles.summaryCard}>
+          <Text style={styles.summaryTitle}>Özet</Text>
+          <Text style={styles.summaryLine}>Cihaz: {device.name}</Text>
+          <Text style={styles.summaryLine}>Arıza: {faultType.title}</Text>
+          <Text style={styles.summaryLine}>Sonuç: {result.title}</Text>
+          <Text style={styles.summaryLine}>
+            Durum: {status === 'resolved' ? 'Çözüldü' : 'Açık Kaldı'}
+          </Text>
+          <Text style={styles.summaryLine}>
+            Not: {note.trim() ? note.trim() : 'Not girilmedi'}
+          </Text>
+          <Text style={styles.summaryNote}>
+            Bu oturumdaki sonuç henüz kalıcı olarak kaydedilmez.
+          </Text>
+        </View>
+      ) : null}
+
+      {status ? (
+        <Pressable
+          style={styles.primaryButton}
+          onPress={() =>
+            navigation.navigate('DeviceDetail', { deviceId })
+          }
+        >
+          <Text style={styles.primaryButtonText}>Tamamla</Text>
+        </Pressable>
+      ) : null}
+    </ScrollView>
+  );
+}
+
+function InfoRow({ label, value, last }) {
+  return (
+    <View style={[styles.infoRow, last && styles.infoRowLast]}>
+      <Text style={styles.infoLabel}>{label}</Text>
+      <Text style={styles.infoValue}>{value}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f5f7fa',
+  },
+  content: {
+    padding: 24,
+    paddingBottom: 40,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#1a2332',
+    marginBottom: 16,
+  },
+  infoCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 10,
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: '#dde3ea',
+    marginBottom: 20,
+  },
+  infoRow: {
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eef1f5',
+  },
+  infoRowLast: {
+    borderBottomWidth: 0,
+  },
+  infoLabel: {
+    fontSize: 13,
+    color: '#5a6a7a',
+    marginBottom: 2,
+  },
+  infoValue: {
+    fontSize: 15,
+    color: '#1a2332',
+    fontWeight: '500',
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#1a2332',
+    marginBottom: 8,
+    marginTop: 8,
+  },
+  bodyText: {
+    fontSize: 15,
+    color: '#5a6a7a',
+    lineHeight: 22,
+    marginBottom: 12,
+  },
+  input: {
+    backgroundColor: '#ffffff',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#dde3ea',
+    padding: 14,
+    minHeight: 100,
+    fontSize: 15,
+    color: '#1a2332',
+    marginBottom: 12,
+  },
+  statusRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 16,
+  },
+  statusButton: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#dde3ea',
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  statusButtonSelected: {
+    borderColor: '#2f5f9e',
+    backgroundColor: '#eef4fb',
+  },
+  statusButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#1a2332',
+  },
+  statusButtonTextSelected: {
+    color: '#2f5f9e',
+  },
+  summaryCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#dde3ea',
+    padding: 18,
+    marginBottom: 20,
+  },
+  summaryTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#1a2332',
+    marginBottom: 10,
+  },
+  summaryLine: {
+    fontSize: 14,
+    color: '#3a4a5a',
+    marginBottom: 6,
+    lineHeight: 20,
+  },
+  summaryNote: {
+    marginTop: 8,
+    fontSize: 13,
+    color: '#5a6a7a',
+    lineHeight: 20,
+  },
+  primaryButton: {
+    backgroundColor: '#2f5f9e',
+    borderRadius: 10,
+    paddingVertical: 16,
+    alignItems: 'center',
+  },
+  primaryButtonText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  emptyText: {
+    fontSize: 15,
+    color: '#5a6a7a',
+    lineHeight: 22,
+    padding: 24,
+  },
+});
