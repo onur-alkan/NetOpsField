@@ -239,10 +239,11 @@ Its user flow must also be tested.
 - Phase 2 completed: demo devices, device detail and Port/VLAN information.
 - Phase 3 completed: fault creation and rule-based branching troubleshooting.
 - Phase 4 completed: SQLite persistence, fault history, fault detail and device timeline.
-- Fault records and troubleshooting answers persist after application restart.
+- Phase 5 completed: real QR-based device identification and persistent fault photo attachments.
+- QR identification was verified on a physical iPhone.
+- Fault photo persistence was verified after application restart.
 - Expo Doctor: 20/20 checks passed.
-- Android Pixel 8 emulator testing successful.
-- Git working tree clean after Phase 4.
+- Git working tree clean after Phase 5.
 
 Next milestone:
-Phase 5 - QR-based device identification and persistent fault photo attachments.
+Phase 6 - maintenance workflow, maintenance history and local maintenance reminders.
