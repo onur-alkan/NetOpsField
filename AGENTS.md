@@ -242,8 +242,22 @@ Its user flow must also be tested.
 - Phase 5 completed: real QR-based device identification and persistent fault photo attachments.
 - QR identification was verified on a physical iPhone.
 - Fault photo persistence was verified after application restart.
-- Expo Doctor: 20/20 checks passed.
-- Git working tree clean after Phase 5.
+- Phase 6 completed: maintenance workflow, maintenance history and local maintenance reminders.
+  - Maintenance workflow completed.
+  - 6-item maintenance checklist.
+  - SQLite `maintenance_logs` + `maintenance_checks`.
+  - Maintenance detail/history.
+  - Fault + maintenance device timeline merge.
+  - Date validation.
+  - Local Android maintenance reminders.
+  - 10-second local notification test verified on Pixel 8.
+  - Expo Doctor: 20/20 checks passed.
+- Environment notes:
+  - Android local native build uses Java 17.
+  - Windows native build requires long paths and CMake 3.31.6.
+  - `android/` and `local.properties` remain generated/local and are not source of truth.
+  - `expo-splash-screen` remains a dependency but its config plugin is intentionally not enabled.
+  - `expo-dev-client` is not part of the final intended project dependencies.
 
 Next milestone:
-Phase 6 - maintenance workflow, maintenance history and local maintenance reminders.
+Phase 7 - Dashboard, testing and final demo.
