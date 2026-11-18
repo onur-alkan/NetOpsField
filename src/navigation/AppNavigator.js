@@ -1,6 +1,8 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import '../services/notificationService';
+
 import CreateFaultScreen from '../screens/CreateFaultScreen';
 import DashboardScreen from '../screens/DashboardScreen';
 import DeviceDetailScreen from '../screens/DeviceDetailScreen';
@@ -9,6 +11,8 @@ import DevicesScreen from '../screens/DevicesScreen';
 import FaultDetailScreen from '../screens/FaultDetailScreen';
 import FaultResultScreen from '../screens/FaultResultScreen';
 import FaultsScreen from '../screens/FaultsScreen';
+import MaintenanceCreateScreen from '../screens/MaintenanceCreateScreen';
+import MaintenanceDetailScreen from '../screens/MaintenanceDetailScreen';
 import MaintenanceScreen from '../screens/MaintenanceScreen';
 import QRScanScreen from '../screens/QRScanScreen';
 import TroubleshootingScreen from '../screens/TroubleshootingScreen';
@@ -73,6 +77,16 @@ export default function AppNavigator() {
           name="Maintenance"
           component={MaintenanceScreen}
           options={{ title: 'Bakım' }}
+        />
+        <Stack.Screen
+          name="MaintenanceCreate"
+          component={MaintenanceCreateScreen}
+          options={{ title: 'Bakım İşlemi' }}
+        />
+        <Stack.Screen
+          name="MaintenanceDetail"
+          component={MaintenanceDetailScreen}
+          options={{ title: 'Bakım Detayı' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

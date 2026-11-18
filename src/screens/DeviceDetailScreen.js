@@ -37,6 +37,13 @@ export default function DeviceDetailScreen({ navigation, route }) {
       </Pressable>
 
       <Pressable
+        style={styles.maintenanceButton}
+        onPress={() => navigation.navigate('MaintenanceCreate', { deviceId })}
+      >
+        <Text style={styles.maintenanceButtonText}>Bakım Başlat</Text>
+      </Pressable>
+
+      <Pressable
         style={styles.historyButton}
         onPress={() => navigation.navigate('DeviceTimeline', { deviceId })}
       >
@@ -108,6 +115,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
   },
+  maintenanceButton: {
+    backgroundColor: '#2f5f9e',
+    borderRadius: 10,
+    paddingVertical: 16,
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  maintenanceButtonText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '700',
+  },
   historyButton: {
     backgroundColor: '#ffffff',
     borderRadius: 10,
@@ -122,6 +141,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
   },
+
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
