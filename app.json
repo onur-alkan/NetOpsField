@@ -28,6 +28,12 @@
       "cameraPermission": "NetOps Field arıza kayıtlarına fotoğraf eklemek için kameraya erişir.",
       "microphonePermission": false
     }
+  ],
+  [
+    "expo-notifications",
+    {
+      "enableRemoteNotifications": false
+    }
   ]
 ]
   }
