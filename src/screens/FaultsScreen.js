@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -10,8 +9,13 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 
+import AppCard from '../components/AppCard';
+import EmptyState from '../components/EmptyState';
+import SectionHeader from '../components/SectionHeader';
+import StatusChip from '../components/StatusChip';
 import demoDevices from '../data/demoDevices';
 import { getAllFaults } from '../database/faultRepository';
+import { colors, spacing, typography } from '../theme/theme';
 
 function formatDateTime(isoString) {
   if (!isoString) {
@@ -28,6 +32,10 @@ function formatDateTime(isoString) {
 
 function statusLabel(status) {
   return status === 'resolved' ? 'Çözüldü' : 'Açık';
+}
+
+function statusVariant(status) {
+  return status === 'resolved' ? 'success' : 'danger';
 }
 
 function getDeviceName(deviceId) {
@@ -75,13 +83,13 @@ export default function FaultsScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Arızalar</Text>
-      <Text style={styles.description}>
-        Kaydedilmiş arıza geçmişini görüntüleyin.
-      </Text>
+      <SectionHeader
+        title="Arızalar"
+        subtitle="Kaydedilmiş arıza geçmişini görüntüleyin."
+      />
 
       {loading ? (
-        <ActivityIndicator color="#2f5f9e" style={styles.loader} />
+        <ActivityIndicator color={colors.primary} style={styles.loader} />
       ) : null}
 
       {errorMessage ? (
@@ -89,7 +97,10 @@ export default function FaultsScreen({ navigation }) {
       ) : null}
 
       {!loading && !errorMessage && faults.length === 0 ? (
-        <Text style={styles.emptyText}>Henüz arıza kaydı bulunmuyor.</Text>
+        <EmptyState
+          title="Henüz arıza kaydı yok"
+          description="Cihaz detayından arıza kaydı oluşturduğunuzda burada listelenir."
+        />
       ) : null}
 
       {!loading && faults.length > 0 ? (
@@ -98,22 +109,26 @@ export default function FaultsScreen({ navigation }) {
           keyExtractor={(item) => String(item.id)}
           contentContainerStyle={styles.list}
           renderItem={({ item }) => (
-            <Pressable
-              style={styles.card}
+            <AppCard
               onPress={() =>
                 navigation.navigate('FaultDetail', { faultId: item.id })
               }
             >
-              <Text style={styles.cardTitle}>
-                {getDeviceName(item.device_id)}
-              </Text>
+              <View style={styles.cardHeader}>
+                <Text style={styles.cardTitle}>
+                  {getDeviceName(item.device_id)}
+                </Text>
+                <StatusChip
+                  label={statusLabel(item.status)}
+                  variant={statusVariant(item.status)}
+                />
+              </View>
               <Text style={styles.cardLine}>{item.fault_type_title}</Text>
               <Text style={styles.cardLine}>{item.result_title}</Text>
-              <Text style={styles.cardStatus}>{statusLabel(item.status)}</Text>
               <Text style={styles.cardDate}>
                 {formatDateTime(item.completed_at)}
               </Text>
-            </Pressable>
+            </AppCard>
           )}
         />
       ) : null}
@@ -124,66 +139,38 @@ export default function FaultsScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
-    padding: 24,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 8,
-  },
-  description: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    lineHeight: 22,
-    marginBottom: 20,
+    backgroundColor: colors.background,
+    padding: spacing.xxl,
   },
   loader: {
-    marginTop: 24,
+    marginTop: spacing.xxl,
   },
   list: {
-    gap: 12,
-    paddingBottom: 24,
+    gap: spacing.md,
+    paddingBottom: spacing.xxl,
   },
-  card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    paddingVertical: 18,
-    paddingHorizontal: 18,
-    borderWidth: 1,
-    borderColor: '#dde3ea',
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
   },
   cardTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 4,
+    ...typography.cardTitle,
+    flex: 1,
   },
   cardLine: {
-    fontSize: 14,
-    color: '#5a6a7a',
-    marginBottom: 4,
-  },
-  cardStatus: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#2f5f9e',
-    marginTop: 6,
-    marginBottom: 4,
+    ...typography.meta,
+    marginBottom: spacing.xs,
   },
   cardDate: {
-    fontSize: 13,
-    color: '#5a6a7a',
-  },
-  emptyText: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    lineHeight: 22,
+    ...typography.meta,
+    marginTop: spacing.sm,
   },
   errorText: {
     fontSize: 15,
-    color: '#a33a3a',
+    color: colors.danger,
     lineHeight: 22,
   },
 });

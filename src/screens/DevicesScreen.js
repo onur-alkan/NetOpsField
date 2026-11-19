@@ -1,34 +1,50 @@
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
+import AppCard from '../components/AppCard';
+import SectionHeader from '../components/SectionHeader';
+import StatusChip from '../components/StatusChip';
 import demoDevices from '../data/demoDevices';
+import { colors, spacing, typography } from '../theme/theme';
+
+function statusVariant(status) {
+  if (status === 'Aktif') {
+    return 'success';
+  }
+
+  return 'neutral';
+}
 
 export default function DevicesScreen({ navigation }) {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Cihazlar</Text>
-      <Text style={styles.description}>
-        Demo ağ cihazlarını görüntüleyin.
-      </Text>
+      <SectionHeader
+        title="Cihazlar"
+        subtitle="Demo ağ cihazlarını görüntüleyin."
+      />
 
       <FlatList
         data={demoDevices}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
-          <Pressable
-            style={styles.card}
+          <AppCard
             onPress={() =>
               navigation.navigate('DeviceDetail', { deviceId: item.id })
             }
           >
-            <Text style={styles.deviceName}>{item.name}</Text>
+            <View style={styles.cardHeader}>
+              <Text style={styles.deviceName}>{item.name}</Text>
+              <StatusChip
+                label={item.status}
+                variant={statusVariant(item.status)}
+              />
+            </View>
             <Text style={styles.deviceType}>{item.type}</Text>
             <Text style={styles.deviceMeta}>
               {item.brand} {item.model}
             </Text>
             <Text style={styles.deviceMeta}>{item.location}</Text>
-            <Text style={styles.deviceStatus}>{item.status}</Text>
-          </Pressable>
+          </AppCard>
         )}
       />
     </View>
@@ -38,54 +54,32 @@ export default function DevicesScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
-    padding: 24,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 8,
-  },
-  description: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    lineHeight: 22,
-    marginBottom: 20,
+    backgroundColor: colors.background,
+    padding: spacing.xxl,
   },
   list: {
-    gap: 12,
-    paddingBottom: 24,
+    gap: spacing.md,
+    paddingBottom: spacing.xxl,
   },
-  card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    paddingVertical: 18,
-    paddingHorizontal: 18,
-    borderWidth: 1,
-    borderColor: '#dde3ea',
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
   },
   deviceName: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 4,
+    ...typography.cardTitle,
+    flex: 1,
   },
   deviceType: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#3a4a5a',
-    marginBottom: 6,
+    color: colors.textPrimary,
+    marginBottom: spacing.sm,
   },
   deviceMeta: {
-    fontSize: 14,
-    color: '#5a6a7a',
+    ...typography.meta,
     marginBottom: 2,
-  },
-  deviceStatus: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#1a7a3a',
-    marginTop: 8,
   },
 });

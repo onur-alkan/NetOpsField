@@ -8,11 +8,14 @@ import {
 } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 
+import AppCard from '../components/AppCard';
+import StatusChip from '../components/StatusChip';
 import demoDevices from '../data/demoDevices';
 import {
   getMaintenanceById,
   getMaintenanceChecks,
 } from '../database/maintenanceRepository';
+import { colors, spacing, typography } from '../theme/theme';
 import { formatDateOnly, formatDateTime } from '../utils/dateUtils';
 
 export default function MaintenanceDetailScreen({ route }) {
@@ -69,7 +72,7 @@ export default function MaintenanceDetailScreen({ route }) {
   if (loading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator color="#2f5f9e" />
+        <ActivityIndicator color={colors.primary} />
       </View>
     );
   }
@@ -93,9 +96,12 @@ export default function MaintenanceDetailScreen({ route }) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Bakım Detayı</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>Bakım Detayı</Text>
+        <StatusChip label="Tamamlandı" variant="success" />
+      </View>
 
-      <View style={styles.infoCard}>
+      <AppCard style={styles.infoCard}>
         <InfoRow label="Cihaz" value={deviceName} />
         <InfoRow
           label="Bakım tamamlanma zamanı"
@@ -106,7 +112,7 @@ export default function MaintenanceDetailScreen({ route }) {
           value={formatDateOnly(maintenance.next_due_at)}
           last
         />
-      </View>
+      </AppCard>
 
       <Text style={styles.sectionTitle}>Bakım notu</Text>
       <Text style={styles.bodyText}>{notesText}</Text>
@@ -114,12 +120,19 @@ export default function MaintenanceDetailScreen({ route }) {
       <Text style={styles.sectionTitle}>Kontrol Listesi</Text>
 
       {checks.map((item) => (
-        <View key={item.id} style={styles.checkRow}>
-          <Text style={styles.checkMark}>
-            {item.is_completed ? '✓' : '✗'}
-          </Text>
-          <Text style={styles.checkLabel}>{item.item_label}</Text>
-        </View>
+        <AppCard key={item.id} style={styles.checkRow}>
+          <View style={styles.checkContent}>
+            <Text
+              style={[
+                styles.checkMark,
+                item.is_completed ? styles.checkDone : styles.checkMissing,
+              ]}
+            >
+              {item.is_completed ? '✓' : '✗'}
+            </Text>
+            <Text style={styles.checkLabel}>{item.item_label}</Text>
+          </View>
+        </AppCard>
       ))}
     </ScrollView>
   );
@@ -137,91 +150,90 @@ function InfoRow({ label, value, last }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
+    backgroundColor: colors.background,
   },
   content: {
-    padding: 24,
+    padding: spacing.xxl,
     paddingBottom: 40,
   },
   centered: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
+    backgroundColor: colors.background,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
+    padding: spacing.xxl,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 16,
+    ...typography.title,
+    flex: 1,
   },
   infoCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: '#dde3ea',
-    marginBottom: 20,
+    marginBottom: spacing.xl,
+    paddingVertical: spacing.sm,
   },
   infoRow: {
-    paddingVertical: 10,
+    paddingVertical: spacing.md - 2,
     borderBottomWidth: 1,
-    borderBottomColor: '#eef1f5',
+    borderBottomColor: colors.borderSubtle,
   },
   infoRowLast: {
     borderBottomWidth: 0,
   },
   infoLabel: {
-    fontSize: 13,
-    color: '#5a6a7a',
+    ...typography.label,
     marginBottom: 2,
   },
   infoValue: {
     fontSize: 15,
-    color: '#1a2332',
+    color: colors.textPrimary,
     fontWeight: '500',
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 8,
-    marginTop: 8,
+    color: colors.textPrimary,
+    marginBottom: spacing.sm,
+    marginTop: spacing.sm,
   },
   bodyText: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    lineHeight: 22,
-    marginBottom: 12,
+    ...typography.body,
+    marginBottom: spacing.md,
   },
   checkRow: {
+    marginBottom: spacing.md,
+    paddingVertical: spacing.md,
+  },
+  checkContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#dde3ea',
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    marginBottom: 10,
   },
   checkMark: {
     width: 28,
     fontSize: 18,
     fontWeight: '700',
-    color: '#2f5f9e',
+  },
+  checkDone: {
+    color: colors.success,
+  },
+  checkMissing: {
+    color: colors.danger,
   },
   checkLabel: {
     flex: 1,
     fontSize: 15,
-    color: '#1a2332',
+    color: colors.textPrimary,
     lineHeight: 22,
   },
   errorText: {
     fontSize: 15,
-    color: '#a33a3a',
+    color: colors.danger,
     lineHeight: 22,
     textAlign: 'center',
   },

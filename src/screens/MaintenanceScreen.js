@@ -10,9 +10,14 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 
+import AppCard from '../components/AppCard';
+import EmptyState from '../components/EmptyState';
+import SectionHeader from '../components/SectionHeader';
+import StatusChip from '../components/StatusChip';
 import demoDevices from '../data/demoDevices';
 import { getAllMaintenance } from '../database/maintenanceRepository';
 import { scheduleTestNotification } from '../services/notificationService';
+import { colors, pressableOpacity, radius, spacing, typography } from '../theme/theme';
 import { formatDateOnly, formatDateTime } from '../utils/dateUtils';
 
 function getDeviceName(deviceId) {
@@ -85,16 +90,20 @@ export default function MaintenanceScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Bakım</Text>
-      <Text style={styles.description}>
-        Kaydedilmiş bakım işlemlerini görüntüleyin.
-      </Text>
+      <SectionHeader
+        title="Bakım"
+        subtitle="Kaydedilmiş bakım işlemlerini görüntüleyin."
+      />
 
       {__DEV__ ? (
-        <View style={styles.testBox}>
+        <AppCard style={styles.testBox}>
           <Text style={styles.testTitle}>Geliştirici Testi</Text>
           <Pressable
-            style={[styles.testButton, testing && styles.testButtonDisabled]}
+            style={({ pressed }) => [
+              styles.testButton,
+              testing ? styles.testButtonDisabled : null,
+              pressed && !testing ? styles.testButtonPressed : null,
+            ]}
             onPress={handleTestNotification}
             disabled={testing}
           >
@@ -105,11 +114,11 @@ export default function MaintenanceScreen({ navigation }) {
           {testMessage ? (
             <Text style={styles.testMessage}>{testMessage}</Text>
           ) : null}
-        </View>
+        </AppCard>
       ) : null}
 
       {loading ? (
-        <ActivityIndicator color="#2f5f9e" style={styles.loader} />
+        <ActivityIndicator color={colors.primary} style={styles.loader} />
       ) : null}
 
       {errorMessage ? (
@@ -117,7 +126,10 @@ export default function MaintenanceScreen({ navigation }) {
       ) : null}
 
       {!loading && !errorMessage && records.length === 0 ? (
-        <Text style={styles.emptyText}>Henüz bakım kaydı bulunmuyor.</Text>
+        <EmptyState
+          title="Henüz bakım kaydı yok"
+          description="Cihaz detayından bakım başlattığınızda kayıtlar burada görünür."
+        />
       ) : null}
 
       {!loading && records.length > 0 ? (
@@ -126,17 +138,19 @@ export default function MaintenanceScreen({ navigation }) {
           keyExtractor={(item) => String(item.id)}
           contentContainerStyle={styles.list}
           renderItem={({ item }) => (
-            <Pressable
-              style={styles.card}
+            <AppCard
               onPress={() =>
                 navigation.navigate('MaintenanceDetail', {
                   maintenanceId: item.id,
                 })
               }
             >
-              <Text style={styles.cardTitle}>
-                {getDeviceName(item.device_id)}
-              </Text>
+              <View style={styles.cardHeader}>
+                <Text style={styles.cardTitle}>
+                  {getDeviceName(item.device_id)}
+                </Text>
+                <StatusChip label="Tamamlandı" variant="success" />
+              </View>
               <Text style={styles.cardLine}>
                 Tamamlanma: {formatDateTime(item.completed_at)}
               </Text>
@@ -146,7 +160,7 @@ export default function MaintenanceScreen({ navigation }) {
               <Text style={styles.cardStatus}>
                 Kontrol: {item.completed_count}/{item.total_count}
               </Text>
-            </Pressable>
+            </AppCard>
           )}
         />
       ) : null}
@@ -157,95 +171,70 @@ export default function MaintenanceScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
-    padding: 24,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 8,
-  },
-  description: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    lineHeight: 22,
-    marginBottom: 16,
+    backgroundColor: colors.background,
+    padding: spacing.xxl,
   },
   testBox: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#dde3ea',
-    padding: 14,
-    marginBottom: 16,
+    marginBottom: spacing.lg,
   },
   testTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 10,
+    color: colors.textPrimary,
+    marginBottom: spacing.md,
   },
   testButton: {
-    backgroundColor: '#3a6fad',
-    borderRadius: 10,
-    paddingVertical: 12,
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
     alignItems: 'center',
   },
+  testButtonPressed: {
+    backgroundColor: colors.primaryDark,
+  },
   testButtonDisabled: {
-    opacity: 0.7,
+    opacity: pressableOpacity.disabled,
   },
   testButtonText: {
-    color: '#ffffff',
+    ...typography.button,
     fontSize: 14,
-    fontWeight: '700',
   },
   testMessage: {
-    marginTop: 10,
-    fontSize: 13,
-    color: '#5a6a7a',
+    marginTop: spacing.md,
+    ...typography.meta,
     lineHeight: 18,
   },
   loader: {
-    marginTop: 24,
+    marginTop: spacing.xxl,
   },
   list: {
-    gap: 12,
-    paddingBottom: 24,
+    gap: spacing.md,
+    paddingBottom: spacing.xxl,
   },
-  card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    paddingVertical: 18,
-    paddingHorizontal: 18,
-    borderWidth: 1,
-    borderColor: '#dde3ea',
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
   },
   cardTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 6,
+    ...typography.cardTitle,
+    flex: 1,
   },
   cardLine: {
-    fontSize: 14,
-    color: '#5a6a7a',
-    marginBottom: 4,
+    ...typography.meta,
+    marginBottom: spacing.xs,
   },
   cardStatus: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#2f5f9e',
-    marginTop: 6,
-  },
-  emptyText: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    lineHeight: 22,
+    color: colors.accent,
+    marginTop: spacing.sm,
   },
   errorText: {
     fontSize: 15,
-    color: '#a33a3a',
+    color: colors.danger,
     lineHeight: 22,
   },
 });

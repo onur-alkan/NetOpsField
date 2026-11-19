@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import demoDevices from '../data/demoDevices';
 import { getFaultTypeById } from '../data/troubleshootingRules';
+import { colors, radius, spacing, typography } from '../theme/theme';
 
 export default function TroubleshootingScreen({ navigation, route }) {
   const { deviceId, faultTypeId, startedAt } = route.params;
@@ -108,76 +109,71 @@ export default function TroubleshootingScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
-    padding: 24,
+    backgroundColor: colors.background,
+    padding: spacing.xxl,
   },
   progress: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#2f5f9e',
-    marginBottom: 8,
+    color: colors.primary,
+    marginBottom: spacing.sm,
   },
   deviceName: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 4,
+    color: colors.textPrimary,
+    marginBottom: spacing.xs,
   },
   faultType: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    marginBottom: 24,
+    ...typography.body,
+    marginBottom: spacing.xxl,
   },
   questionCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    padding: 20,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    padding: spacing.xl,
     borderWidth: 1,
-    borderColor: '#dde3ea',
-    marginBottom: 24,
+    borderColor: colors.border,
+    marginBottom: spacing.xxl,
   },
   questionLabel: {
-    fontSize: 13,
-    color: '#5a6a7a',
-    marginBottom: 8,
+    ...typography.label,
+    marginBottom: spacing.sm,
   },
   question: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1a2332',
+    color: colors.textPrimary,
     lineHeight: 26,
   },
   actions: {
-    gap: 12,
+    gap: spacing.md,
   },
   answerButton: {
-    backgroundColor: '#2f5f9e',
-    borderRadius: 10,
-    paddingVertical: 16,
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    paddingVertical: spacing.lg,
     alignItems: 'center',
   },
   answerButtonSecondary: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#dde3ea',
+    borderColor: colors.border,
   },
   answerButtonText: {
-    color: '#ffffff',
+    ...typography.button,
     fontSize: 16,
-    fontWeight: '700',
   },
   answerButtonTextSecondary: {
-    color: '#1a2332',
+    color: colors.textPrimary,
   },
   note: {
-    marginTop: 24,
+    marginTop: spacing.xxl,
     fontSize: 13,
-    color: '#5a6a7a',
+    color: colors.textSecondary,
     lineHeight: 20,
   },
   emptyText: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    lineHeight: 22,
+    ...typography.body,
   },
 });

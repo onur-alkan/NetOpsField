@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -10,9 +9,14 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 
+import AppCard from '../components/AppCard';
+import EmptyState from '../components/EmptyState';
+import SectionHeader from '../components/SectionHeader';
+import StatusChip from '../components/StatusChip';
 import demoDevices from '../data/demoDevices';
 import { getFaultsByDevice } from '../database/faultRepository';
 import { getMaintenanceByDevice } from '../database/maintenanceRepository';
+import { colors, spacing, typography } from '../theme/theme';
 import { formatDateTime } from '../utils/dateUtils';
 
 function statusLabel(status) {
@@ -102,13 +106,13 @@ export default function DeviceTimelineScreen({ navigation, route }) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Cihaz Geçmişi</Text>
-      <Text style={styles.deviceName}>
-        {device ? device.name : deviceId}
-      </Text>
+      <SectionHeader
+        title="Cihaz Geçmişi"
+        subtitle={device ? device.name : deviceId}
+      />
 
       {loading ? (
-        <ActivityIndicator color="#2f5f9e" style={styles.loader} />
+        <ActivityIndicator color={colors.primary} style={styles.loader} />
       ) : null}
 
       {errorMessage ? (
@@ -116,9 +120,10 @@ export default function DeviceTimelineScreen({ navigation, route }) {
       ) : null}
 
       {!loading && !errorMessage && events.length === 0 ? (
-        <Text style={styles.emptyText}>
-          Bu cihaz için henüz geçmiş kaydı bulunmuyor.
-        </Text>
+        <EmptyState
+          title="Geçmiş kaydı yok"
+          description="Bu cihaz için henüz arıza veya bakım kaydı bulunmuyor."
+        />
       ) : null}
 
       {!loading && events.length > 0 ? (
@@ -129,30 +134,34 @@ export default function DeviceTimelineScreen({ navigation, route }) {
           renderItem={({ item }) => {
             if (item.type === 'fault') {
               return (
-                <Pressable
-                  style={styles.card}
-                  onPress={() => handlePress(item)}
-                >
-                  <Text style={styles.typeLabel}>Arıza</Text>
+                <AppCard onPress={() => handlePress(item)}>
+                  <View style={styles.cardHeader}>
+                    <StatusChip label="Arıza" variant="danger" />
+                    <StatusChip
+                      label={statusLabel(item.data.status)}
+                      variant={
+                        item.data.status === 'resolved' ? 'success' : 'danger'
+                      }
+                    />
+                  </View>
                   <Text style={styles.cardTitle}>
                     {item.data.fault_type_title}
                   </Text>
                   <Text style={styles.cardLine}>{item.data.result_title}</Text>
-                  <Text style={styles.cardStatus}>
-                    {statusLabel(item.data.status)}
-                  </Text>
                   <Text style={styles.cardDate}>
                     {formatDateTime(item.data.completed_at)}
                   </Text>
-                </Pressable>
+                </AppCard>
               );
             }
 
             return (
-              <Pressable style={styles.card} onPress={() => handlePress(item)}>
-                <Text style={[styles.typeLabel, styles.typeLabelMaintenance]}>
-                  Bakım
-                </Text>
+              <AppCard onPress={() => handlePress(item)}>
+                <StatusChip
+                  label="Bakım"
+                  variant="accent"
+                  style={styles.typeChip}
+                />
                 <Text style={styles.cardTitle}>Bakım kaydı</Text>
                 <Text style={styles.cardLine}>
                   Kontrol: {item.data.completed_count}/{item.data.total_count}
@@ -160,7 +169,7 @@ export default function DeviceTimelineScreen({ navigation, route }) {
                 <Text style={styles.cardDate}>
                   {formatDateTime(item.data.completed_at)}
                 </Text>
-              </Pressable>
+              </AppCard>
             );
           }}
         />
@@ -172,75 +181,40 @@ export default function DeviceTimelineScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
-    padding: 24,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 8,
-  },
-  deviceName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#3a4a5a',
-    marginBottom: 20,
+    backgroundColor: colors.background,
+    padding: spacing.xxl,
   },
   loader: {
-    marginTop: 24,
+    marginTop: spacing.xxl,
   },
   list: {
-    gap: 12,
-    paddingBottom: 24,
+    gap: spacing.md,
+    paddingBottom: spacing.xxl,
   },
-  card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    paddingVertical: 18,
-    paddingHorizontal: 18,
-    borderWidth: 1,
-    borderColor: '#dde3ea',
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
   },
-  typeLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#a33a3a',
-    marginBottom: 6,
-    textTransform: 'uppercase',
-  },
-  typeLabelMaintenance: {
-    color: '#1a7a3a',
+  typeChip: {
+    marginBottom: spacing.sm,
   },
   cardTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 4,
+    ...typography.cardTitle,
+    marginBottom: spacing.xs,
   },
   cardLine: {
-    fontSize: 14,
-    color: '#5a6a7a',
-    marginBottom: 8,
-  },
-  cardStatus: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#2f5f9e',
-    marginBottom: 4,
+    ...typography.meta,
+    marginBottom: spacing.sm,
   },
   cardDate: {
-    fontSize: 13,
-    color: '#5a6a7a',
-  },
-  emptyText: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    lineHeight: 22,
+    ...typography.meta,
   },
   errorText: {
     fontSize: 15,
-    color: '#a33a3a',
+    color: colors.danger,
     lineHeight: 22,
   },
 });

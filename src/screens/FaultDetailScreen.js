@@ -9,12 +9,15 @@ import {
 } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 
+import AppCard from '../components/AppCard';
+import StatusChip from '../components/StatusChip';
 import demoDevices from '../data/demoDevices';
 import {
   getFaultAnswers,
   getFaultById,
   getPhotosByFault,
 } from '../database/faultRepository';
+import { colors, radius, spacing, typography } from '../theme/theme';
 
 function formatDateTime(isoString) {
   if (!isoString) {
@@ -91,7 +94,7 @@ export default function FaultDetailScreen({ route }) {
   if (loading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator color="#2f5f9e" />
+        <ActivityIndicator color={colors.primary} />
       </View>
     );
   }
@@ -115,20 +118,25 @@ export default function FaultDetailScreen({ route }) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Arıza Detayı</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>Arıza Detayı</Text>
+        <StatusChip
+          label={statusLabel(fault.status)}
+          variant={fault.status === 'resolved' ? 'success' : 'danger'}
+        />
+      </View>
 
-      <View style={styles.infoCard}>
+      <AppCard style={styles.infoCard}>
         <InfoRow label="Cihaz" value={deviceName} />
         <InfoRow label="Arıza türü" value={fault.fault_type_title} />
         <InfoRow label="Sonuç" value={fault.result_title} />
-        <InfoRow label="Durum" value={statusLabel(fault.status)} />
         <InfoRow label="Başlangıç" value={formatDateTime(fault.started_at)} />
         <InfoRow
           label="Tamamlanma"
           value={formatDateTime(fault.completed_at)}
           last
         />
-      </View>
+      </AppCard>
 
       <Text style={styles.sectionTitle}>Açıklama</Text>
       <Text style={styles.bodyText}>
@@ -156,12 +164,12 @@ export default function FaultDetailScreen({ route }) {
         <Text style={styles.bodyText}>Kontrol cevabı bulunmuyor.</Text>
       ) : (
         answers.map((item) => (
-          <View key={item.id} style={styles.answerCard}>
+          <AppCard key={item.id} style={styles.answerCard}>
             <Text style={styles.answerQuestion}>
               {item.sequence_no}. {item.question}
             </Text>
             <Text style={styles.answerValue}>{item.answer}</Text>
-          </View>
+          </AppCard>
         ))
       )}
     </ScrollView>
@@ -180,95 +188,87 @@ function InfoRow({ label, value, last }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
+    backgroundColor: colors.background,
   },
   content: {
-    padding: 24,
+    padding: spacing.xxl,
     paddingBottom: 40,
   },
   centered: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
+    backgroundColor: colors.background,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
+    padding: spacing.xxl,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 16,
+    ...typography.title,
+    flex: 1,
   },
   infoCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: '#dde3ea',
-    marginBottom: 20,
+    marginBottom: spacing.xl,
+    paddingVertical: spacing.sm,
   },
   infoRow: {
-    paddingVertical: 10,
+    paddingVertical: spacing.md - 2,
     borderBottomWidth: 1,
-    borderBottomColor: '#eef1f5',
+    borderBottomColor: colors.borderSubtle,
   },
   infoRowLast: {
     borderBottomWidth: 0,
   },
   infoLabel: {
-    fontSize: 13,
-    color: '#5a6a7a',
+    ...typography.label,
     marginBottom: 2,
   },
   infoValue: {
     fontSize: 15,
-    color: '#1a2332',
+    color: colors.textPrimary,
     fontWeight: '500',
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 8,
-    marginTop: 8,
+    color: colors.textPrimary,
+    marginBottom: spacing.sm,
+    marginTop: spacing.sm,
   },
   bodyText: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    lineHeight: 22,
-    marginBottom: 12,
+    ...typography.body,
+    marginBottom: spacing.md,
   },
   photo: {
     width: '100%',
     height: 240,
-    borderRadius: 10,
-    backgroundColor: '#dde3ea',
-    marginBottom: 16,
+    borderRadius: radius.md,
+    backgroundColor: colors.border,
+    marginBottom: spacing.lg,
   },
   answerCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#dde3ea',
-    padding: 16,
-    marginBottom: 10,
+    marginBottom: spacing.md,
   },
   answerQuestion: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#1a2332',
-    marginBottom: 6,
+    color: colors.textPrimary,
+    marginBottom: spacing.sm,
     lineHeight: 22,
   },
   answerValue: {
     fontSize: 14,
-    color: '#2f5f9e',
+    color: colors.primary,
     fontWeight: '600',
   },
   errorText: {
     fontSize: 15,
-    color: '#a33a3a',
+    color: colors.danger,
     lineHeight: 22,
     textAlign: 'center',
   },

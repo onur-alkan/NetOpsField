@@ -3,6 +3,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import demoDevices from '../data/demoDevices';
 import { getFaultTypes } from '../data/troubleshootingRules';
+import {
+  colors,
+  pressableOpacity,
+  radius,
+  spacing,
+  typography,
+} from '../theme/theme';
 
 export default function CreateFaultScreen({ navigation, route }) {
   const { deviceId } = route.params;
@@ -41,7 +48,11 @@ export default function CreateFaultScreen({ navigation, route }) {
           return (
             <Pressable
               key={faultType.id}
-              style={[styles.card, selected && styles.cardSelected]}
+              style={({ pressed }) => [
+                styles.card,
+                selected && styles.cardSelected,
+                pressed ? styles.cardPressed : null,
+              ]}
               onPress={() => setSelectedFaultTypeId(faultType.id)}
             >
               <Text
@@ -55,7 +66,13 @@ export default function CreateFaultScreen({ navigation, route }) {
       </View>
 
       {selectedFaultTypeId ? (
-        <Pressable style={styles.primaryButton} onPress={handleStart}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.primaryButton,
+            pressed ? styles.primaryButtonPressed : null,
+          ]}
+          onPress={handleStart}
+        >
           <Text style={styles.primaryButtonText}>Kontrole Başla</Text>
         </Pressable>
       ) : null}
@@ -66,64 +83,64 @@ export default function CreateFaultScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
-    padding: 24,
+    backgroundColor: colors.background,
+    padding: spacing.xxl,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 8,
+    ...typography.title,
+    marginBottom: spacing.sm,
   },
   deviceName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#3a4a5a',
-    marginBottom: 20,
+    color: colors.textSecondary,
+    marginBottom: spacing.xl,
   },
   hint: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    marginBottom: 12,
+    ...typography.body,
+    marginBottom: spacing.md,
   },
   list: {
-    gap: 12,
+    gap: spacing.md,
   },
   card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    paddingVertical: 18,
-    paddingHorizontal: 18,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.lg,
     borderWidth: 1,
-    borderColor: '#dde3ea',
+    borderColor: colors.border,
   },
   cardSelected: {
-    borderColor: '#2f5f9e',
-    backgroundColor: '#eef4fb',
+    borderColor: colors.primary,
+    backgroundColor: '#DBEAFE',
+  },
+  cardPressed: {
+    opacity: pressableOpacity.pressed,
   },
   cardText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1a2332',
+    color: colors.textPrimary,
   },
   cardTextSelected: {
-    color: '#2f5f9e',
+    color: colors.primary,
   },
   primaryButton: {
-    marginTop: 28,
-    backgroundColor: '#2f5f9e',
-    borderRadius: 10,
-    paddingVertical: 16,
+    marginTop: spacing.xxxl,
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    paddingVertical: spacing.lg,
     alignItems: 'center',
   },
+  primaryButtonPressed: {
+    backgroundColor: colors.primaryDark,
+  },
   primaryButtonText: {
-    color: '#ffffff',
+    ...typography.button,
     fontSize: 16,
-    fontWeight: '700',
   },
   emptyText: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    lineHeight: 22,
+    ...typography.body,
   },
 });

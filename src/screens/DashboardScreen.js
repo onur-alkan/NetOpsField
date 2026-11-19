@@ -1,39 +1,60 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+
+import AppCard from '../components/AppCard';
+import SectionHeader from '../components/SectionHeader';
+import { colors, spacing, typography } from '../theme/theme';
+
+const MENU_ITEMS = [
+  {
+    key: 'devices',
+    title: 'Cihazlar',
+    description: 'Demo ağ cihazlarını görüntüleyin.',
+    route: 'Devices',
+  },
+  {
+    key: 'qr',
+    title: 'QR Tara',
+    description: 'QR kod ile cihaz tanımlayın.',
+    route: 'QRScan',
+  },
+  {
+    key: 'faults',
+    title: 'Arızalar',
+    description: 'Kayıtlı arıza geçmişine gidin.',
+    route: 'Faults',
+  },
+  {
+    key: 'maintenance',
+    title: 'Bakım',
+    description: 'Bakım geçmişi ve hatırlatmalar.',
+    route: 'Maintenance',
+  },
+];
 
 export default function DashboardScreen({ navigation }) {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>NetOps Field</Text>
-      <Text style={styles.subtitle}>Ağ Arıza ve Bakım Takip Uygulaması</Text>
+      <View style={styles.hero}>
+        <Text style={styles.brand}>NetOps Field</Text>
+        <Text style={styles.tagline}>Ağ Arıza ve Bakım Takip Uygulaması</Text>
+      </View>
+
+      <SectionHeader
+        title="Hızlı Erişim"
+        subtitle="Saha işlemlerine buradan başlayın."
+        style={styles.section}
+      />
 
       <View style={styles.menu}>
-        <Pressable
-          style={styles.card}
-          onPress={() => navigation.navigate('Devices')}
-        >
-          <Text style={styles.cardText}>Cihazlar</Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.card}
-          onPress={() => navigation.navigate('QRScan')}
-        >
-          <Text style={styles.cardText}>QR Tara</Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.card}
-          onPress={() => navigation.navigate('Faults')}
-        >
-          <Text style={styles.cardText}>Arızalar</Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.card}
-          onPress={() => navigation.navigate('Maintenance')}
-        >
-          <Text style={styles.cardText}>Bakım</Text>
-        </Pressable>
+        {MENU_ITEMS.map((item) => (
+          <AppCard
+            key={item.key}
+            onPress={() => navigation.navigate(item.route)}
+          >
+            <Text style={styles.cardTitle}>{item.title}</Text>
+            <Text style={styles.cardDescription}>{item.description}</Text>
+          </AppCard>
+        ))}
       </View>
     </View>
   );
@@ -42,35 +63,34 @@ export default function DashboardScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
-    padding: 24,
+    backgroundColor: colors.background,
+    padding: spacing.xxl,
   },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginTop: 16,
+  hero: {
+    marginTop: spacing.lg,
+    marginBottom: spacing.xxxl,
+    paddingBottom: spacing.xl,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
-  subtitle: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    marginTop: 8,
-    marginBottom: 32,
+  brand: {
+    ...typography.hero,
+  },
+  tagline: {
+    ...typography.body,
+    marginTop: spacing.sm,
+  },
+  section: {
+    marginBottom: spacing.lg,
   },
   menu: {
-    gap: 12,
+    gap: spacing.md,
   },
-  card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    paddingVertical: 20,
-    paddingHorizontal: 18,
-    borderWidth: 1,
-    borderColor: '#dde3ea',
+  cardTitle: {
+    ...typography.cardTitle,
+    marginBottom: spacing.xs,
   },
-  cardText: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: '#1a2332',
+  cardDescription: {
+    ...typography.meta,
   },
 });

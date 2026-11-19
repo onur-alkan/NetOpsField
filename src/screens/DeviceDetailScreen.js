@@ -1,6 +1,16 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import AppCard from '../components/AppCard';
+import EmptyState from '../components/EmptyState';
+import StatusChip from '../components/StatusChip';
 import demoDevices from '../data/demoDevices';
+import {
+  colors,
+  pressableOpacity,
+  radius,
+  spacing,
+  typography,
+} from '../theme/theme';
 
 export default function DeviceDetailScreen({ navigation, route }) {
   const { deviceId } = route.params;
@@ -9,7 +19,10 @@ export default function DeviceDetailScreen({ navigation, route }) {
   if (!device) {
     return (
       <View style={styles.container}>
-        <Text style={styles.emptyText}>Cihaz bulunamadı.</Text>
+        <EmptyState
+          title="Cihaz bulunamadı"
+          description="Seçilen cihaz demo listesinde yer almıyor."
+        />
       </View>
     );
   }
@@ -17,54 +30,69 @@ export default function DeviceDetailScreen({ navigation, route }) {
   const hasPorts = device.ports && device.ports.length > 0;
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.name}>{device.name}</Text>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      <View style={styles.header}>
+        <Text style={styles.name}>{device.name}</Text>
+        <StatusChip
+          label={device.status}
+          variant={device.status === 'Aktif' ? 'success' : 'neutral'}
+        />
+      </View>
 
-      <View style={styles.infoCard}>
+      <AppCard style={styles.infoCard}>
         <InfoRow label="Tür" value={device.type} />
         <InfoRow label="Marka / Model" value={`${device.brand} ${device.model}`} />
         <InfoRow label="Yönetim IP" value={device.managementIp} />
         <InfoRow label="Konum" value={device.location} />
-        <InfoRow label="Rack" value={device.rack} />
-        <InfoRow label="Durum" value={device.status} last />
-      </View>
+        <InfoRow label="Rack" value={device.rack} last />
+      </AppCard>
 
       <Pressable
-        style={styles.faultButton}
+        style={({ pressed }) => [
+          styles.primaryButton,
+          pressed ? styles.primaryButtonPressed : null,
+        ]}
         onPress={() => navigation.navigate('CreateFault', { deviceId })}
       >
-        <Text style={styles.faultButtonText}>Arıza Kaydı Oluştur</Text>
+        <Text style={styles.primaryButtonText}>Arıza Kaydı Oluştur</Text>
       </Pressable>
 
       <Pressable
-        style={styles.maintenanceButton}
+        style={({ pressed }) => [
+          styles.primaryButton,
+          pressed ? styles.primaryButtonPressed : null,
+        ]}
         onPress={() => navigation.navigate('MaintenanceCreate', { deviceId })}
       >
-        <Text style={styles.maintenanceButtonText}>Bakım Başlat</Text>
+        <Text style={styles.primaryButtonText}>Bakım Başlat</Text>
       </Pressable>
 
       <Pressable
-        style={styles.historyButton}
+        style={({ pressed }) => [
+          styles.secondaryButton,
+          pressed ? styles.secondaryButtonPressed : null,
+        ]}
         onPress={() => navigation.navigate('DeviceTimeline', { deviceId })}
       >
-        <Text style={styles.historyButtonText}>Geçmiş</Text>
+        <Text style={styles.secondaryButtonText}>Geçmiş</Text>
       </Pressable>
 
       <Text style={styles.sectionTitle}>Port / VLAN Bilgileri</Text>
 
       {hasPorts ? (
         device.ports.map((port) => (
-          <View key={port.number} style={styles.portCard}>
+          <AppCard key={port.number} style={styles.portCard}>
             <Text style={styles.portTitle}>Port {port.number}</Text>
             <InfoRow label="VLAN" value={port.vlan} />
             <InfoRow label="Mod" value={port.mode} />
             <InfoRow label="Uç Nokta" value={port.endpoint} last />
-          </View>
+          </AppCard>
         ))
       ) : (
-        <Text style={styles.emptyText}>
-          Bu cihaz için henüz port bilgisi bulunmuyor.
-        </Text>
+        <EmptyState
+          title="Port bilgisi yok"
+          description="Bu cihaz için henüz port / VLAN kaydı bulunmuyor."
+        />
       )}
     </ScrollView>
   );
@@ -82,109 +110,95 @@ function InfoRow({ label, value, last }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
+    backgroundColor: colors.background,
+    padding: spacing.xxl,
+  },
+  scroll: {
+    flex: 1,
+    backgroundColor: colors.background,
   },
   content: {
-    padding: 24,
+    padding: spacing.xxl,
     paddingBottom: 40,
   },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
+  },
   name: {
+    ...typography.title,
     fontSize: 24,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 16,
+    flex: 1,
   },
   infoCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: '#dde3ea',
-    marginBottom: 16,
+    marginBottom: spacing.lg,
+    paddingVertical: spacing.sm,
   },
-  faultButton: {
-    backgroundColor: '#2f5f9e',
-    borderRadius: 10,
-    paddingVertical: 16,
+  primaryButton: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    paddingVertical: spacing.lg,
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.md,
   },
-  faultButtonText: {
-    color: '#ffffff',
+  primaryButtonPressed: {
+    backgroundColor: colors.primaryDark,
+    opacity: pressableOpacity.pressed,
+  },
+  primaryButtonText: {
+    ...typography.button,
     fontSize: 16,
-    fontWeight: '700',
   },
-  maintenanceButton: {
-    backgroundColor: '#2f5f9e',
-    borderRadius: 10,
-    paddingVertical: 16,
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  maintenanceButtonText: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  historyButton: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    paddingVertical: 16,
+  secondaryButton: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    paddingVertical: spacing.lg,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#dde3ea',
-    marginBottom: 28,
+    borderColor: colors.border,
+    marginBottom: spacing.xxxl,
   },
-  historyButtonText: {
-    color: '#1a2332',
+  secondaryButtonPressed: {
+    backgroundColor: colors.borderSubtle,
+  },
+  secondaryButtonText: {
     fontSize: 16,
     fontWeight: '700',
+    color: colors.textPrimary,
   },
-
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 12,
+    ...typography.section,
+    marginBottom: spacing.md,
   },
   portCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: '#dde3ea',
-    marginBottom: 12,
+    marginBottom: spacing.md,
+    paddingVertical: spacing.sm,
   },
   portTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1a2332',
-    marginTop: 8,
-    marginBottom: 4,
+    color: colors.textPrimary,
+    marginTop: spacing.sm,
+    marginBottom: spacing.xs,
   },
   infoRow: {
-    paddingVertical: 10,
+    paddingVertical: spacing.md - 2,
     borderBottomWidth: 1,
-    borderBottomColor: '#eef1f5',
+    borderBottomColor: colors.borderSubtle,
   },
   infoRowLast: {
     borderBottomWidth: 0,
   },
   infoLabel: {
-    fontSize: 13,
-    color: '#5a6a7a',
+    ...typography.label,
     marginBottom: 2,
   },
   infoValue: {
     fontSize: 15,
-    color: '#1a2332',
+    color: colors.textPrimary,
     fontWeight: '500',
-  },
-  emptyText: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    lineHeight: 22,
   },
 });

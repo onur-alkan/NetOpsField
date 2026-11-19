@@ -4,6 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 
 import demoDevices from '../data/demoDevices';
+import { colors, radius, spacing, typography } from '../theme/theme';
 
 export default function QRScanScreen({ navigation }) {
   const [permission, requestPermission] = useCameraPermissions();
@@ -111,71 +112,66 @@ const styles = StyleSheet.create({
   },
   centered: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
-    padding: 24,
+    backgroundColor: colors.background,
+    padding: spacing.xxl,
     justifyContent: 'center',
   },
   camera: {
     flex: 1,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#1a2332',
-    marginBottom: 12,
+    ...typography.title,
+    marginBottom: spacing.md,
   },
   bodyText: {
-    fontSize: 15,
-    color: '#5a6a7a',
-    lineHeight: 22,
-    marginBottom: 20,
+    ...typography.body,
+    marginBottom: spacing.xl,
   },
   overlay: {
     position: 'absolute',
-    top: 24,
-    left: 24,
-    right: 24,
-    backgroundColor: 'rgba(26, 35, 50, 0.72)',
-    borderRadius: 10,
-    padding: 16,
+    top: spacing.xxl,
+    left: spacing.xxl,
+    right: spacing.xxl,
+    backgroundColor: 'rgba(15, 23, 42, 0.72)',
+    borderRadius: radius.md,
+    padding: spacing.lg,
   },
   overlayTitle: {
-    color: '#ffffff',
+    color: colors.surface,
     fontSize: 18,
     fontWeight: '700',
-    marginBottom: 6,
+    marginBottom: spacing.sm,
   },
   overlayText: {
-    color: '#ffffff',
+    color: colors.surface,
     fontSize: 14,
     lineHeight: 20,
   },
   messageBox: {
     position: 'absolute',
-    left: 24,
-    right: 24,
+    left: spacing.xxl,
+    right: spacing.xxl,
     bottom: 40,
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    padding: 18,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    padding: spacing.lg,
     borderWidth: 1,
-    borderColor: '#dde3ea',
+    borderColor: colors.border,
   },
   messageText: {
     fontSize: 15,
-    color: '#1a2332',
+    color: colors.textPrimary,
     lineHeight: 22,
-    marginBottom: 16,
+    marginBottom: spacing.lg,
   },
   primaryButton: {
-    backgroundColor: '#2f5f9e',
-    borderRadius: 10,
-    paddingVertical: 14,
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
     alignItems: 'center',
   },
   primaryButtonText: {
-    color: '#ffffff',
+    ...typography.button,
     fontSize: 16,
-    fontWeight: '700',
   },
 });
