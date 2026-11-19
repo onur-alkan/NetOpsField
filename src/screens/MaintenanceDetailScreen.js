@@ -26,6 +26,7 @@ import {
   typography,
 } from '../theme/theme';
 import { formatDateOnly, formatDateTime } from '../utils/dateUtils';
+import { warningHaptic } from '../utils/haptics';
 
 export default function MaintenanceDetailScreen({ route }) {
   const { maintenanceId } = route.params;
@@ -118,6 +119,7 @@ export default function MaintenanceDetailScreen({ route }) {
         checks,
       });
     } catch (error) {
+      warningHaptic();
       Alert.alert(
         'Rapor oluşturulamadı',
         'PDF bakım raporu hazırlanırken bir hata oluştu.'
@@ -284,8 +286,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.primary,
+    minHeight: 44,
     paddingVertical: spacing.lg,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   reportButtonPressed: {
     backgroundColor: '#DBEAFE',

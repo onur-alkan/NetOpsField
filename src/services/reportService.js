@@ -4,6 +4,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 
 import { formatDateOnly, formatDateTime } from '../utils/dateUtils';
+import { successHaptic, warningHaptic } from '../utils/haptics';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -348,6 +349,7 @@ export async function shareReport({ html, dialogTitle, fileName }) {
   const sharingAvailable = await Sharing.isAvailableAsync();
 
   if (!sharingAvailable) {
+    warningHaptic();
     Alert.alert(
       'Paylaşım desteklenmiyor',
       'Bu cihazda PDF paylaşımı kullanılamıyor.'
@@ -361,6 +363,7 @@ export async function shareReport({ html, dialogTitle, fileName }) {
     UTI: 'com.adobe.pdf',
   });
 
+  successHaptic();
   return { success: true, uri: shareUri };
 }
 

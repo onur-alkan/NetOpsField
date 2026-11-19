@@ -139,7 +139,7 @@ export default function FaultsScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <SectionHeader
-        title={`Arızalar (${filteredFaults.length})`}
+        title={`Arıza Kayıtları (${filteredFaults.length})`}
         subtitle="Kaydedilmiş arıza geçmişini görüntüleyin."
       />
 

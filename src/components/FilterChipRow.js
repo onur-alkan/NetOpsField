@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
-import { colors, radius, spacing } from '../theme/theme';
+import { colors, pressableOpacity, radius, spacing } from '../theme/theme';
+import { selectionHaptic } from '../utils/haptics';
 
 export default function FilterChipRow({ options, selectedKey, onSelect, style }) {
   return (
@@ -16,8 +17,15 @@ export default function FilterChipRow({ options, selectedKey, onSelect, style })
         return (
           <Pressable
             key={option.key}
-            onPress={() => onSelect(option.key)}
-            style={[styles.chip, selected ? styles.chipSelected : null]}
+            onPress={() => {
+              selectionHaptic();
+              onSelect(option.key);
+            }}
+            style={({ pressed }) => [
+              styles.chip,
+              selected ? styles.chipSelected : null,
+              pressed ? styles.chipPressed : null,
+            ]}
           >
             <Text
               style={[styles.chipText, selected ? styles.chipTextSelected : null]}
@@ -43,7 +51,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
-    height: 40,
+    height: 44,
     paddingHorizontal: 15,
     borderRadius: radius.sm,
     borderWidth: 1,
@@ -56,6 +64,9 @@ const styles = StyleSheet.create({
   chipSelected: {
     backgroundColor: colors.primary,
     borderColor: colors.primary,
+  },
+  chipPressed: {
+    opacity: pressableOpacity.pressed,
   },
   chipText: {
     fontSize: 13,

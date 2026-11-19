@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import demoDevices from '../data/demoDevices';
 import { getFaultTypeById } from '../data/troubleshootingRules';
-import { colors, radius, spacing, typography } from '../theme/theme';
+import { colors, pressableOpacity, radius, spacing, typography } from '../theme/theme';
+import { selectionHaptic } from '../utils/haptics';
 
 export default function TroubleshootingScreen({ navigation, route }) {
   const { deviceId, faultTypeId, startedAt } = route.params;
@@ -35,6 +36,8 @@ export default function TroubleshootingScreen({ navigation, route }) {
   }
 
   function handleAnswer(answerKey) {
+    selectionHaptic();
+
     const answerText = answerKey === 'yes' ? 'Evet' : 'Hayır';
     const next = answerKey === 'yes' ? currentStep.yesNext : currentStep.noNext;
 
@@ -81,14 +84,21 @@ export default function TroubleshootingScreen({ navigation, route }) {
 
       <View style={styles.actions}>
         <Pressable
-          style={styles.answerButton}
+          style={({ pressed }) => [
+            styles.answerButton,
+            pressed ? styles.answerButtonPressed : null,
+          ]}
           onPress={() => handleAnswer('yes')}
         >
           <Text style={styles.answerButtonText}>Evet</Text>
         </Pressable>
 
         <Pressable
-          style={[styles.answerButton, styles.answerButtonSecondary]}
+          style={({ pressed }) => [
+            styles.answerButton,
+            styles.answerButtonSecondary,
+            pressed ? styles.answerButtonSecondaryPressed : null,
+          ]}
           onPress={() => handleAnswer('no')}
         >
           <Text
@@ -152,13 +162,21 @@ const styles = StyleSheet.create({
   answerButton: {
     backgroundColor: colors.primary,
     borderRadius: radius.md,
+    minHeight: 44,
     paddingVertical: spacing.lg,
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  answerButtonPressed: {
+    opacity: pressableOpacity.pressed,
   },
   answerButtonSecondary: {
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  answerButtonSecondaryPressed: {
+    backgroundColor: colors.borderSubtle,
   },
   answerButtonText: {
     ...typography.button,

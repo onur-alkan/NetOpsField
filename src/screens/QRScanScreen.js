@@ -4,7 +4,12 @@ import { useFocusEffect } from '@react-navigation/native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 
 import demoDevices from '../data/demoDevices';
-import { colors, radius, spacing, typography } from '../theme/theme';
+import { colors, pressableOpacity, radius, spacing, typography } from '../theme/theme';
+import {
+  selectionHaptic,
+  successHaptic,
+  warningHaptic,
+} from '../utils/haptics';
 
 export default function QRScanScreen({ navigation }) {
   const [permission, requestPermission] = useCameraPermissions();
@@ -28,11 +33,13 @@ export default function QRScanScreen({ navigation }) {
     const device = demoDevices.find((item) => item.qrCode === data);
 
     if (!device) {
+      warningHaptic();
       setNotFound(true);
       return;
     }
 
     setNotFound(false);
+    successHaptic();
     navigation.navigate('DeviceDetail', { deviceId: device.id });
   }
 
@@ -68,7 +75,13 @@ export default function QRScanScreen({ navigation }) {
         <Text style={styles.bodyText}>
           Cihazları QR kod ile tanımak için kamera iznine ihtiyaç vardır.
         </Text>
-        <Pressable style={styles.primaryButton} onPress={requestPermission}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.primaryButton,
+            pressed ? styles.primaryButtonPressed : null,
+          ]}
+          onPress={requestPermission}
+        >
           <Text style={styles.primaryButtonText}>Kamera İzni Ver</Text>
         </Pressable>
       </View>
@@ -96,7 +109,16 @@ export default function QRScanScreen({ navigation }) {
           <Text style={styles.messageText}>
             Bu QR koduna bağlı bir cihaz bulunamadı.
           </Text>
-          <Pressable style={styles.primaryButton} onPress={handleScanAgain}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.primaryButton,
+              pressed ? styles.primaryButtonPressed : null,
+            ]}
+            onPress={() => {
+              selectionHaptic();
+              handleScanAgain();
+            }}
+          >
             <Text style={styles.primaryButtonText}>Tekrar Tara</Text>
           </Pressable>
         </View>
@@ -167,8 +189,13 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: colors.primary,
     borderRadius: radius.md,
+    minHeight: 44,
     paddingVertical: spacing.md,
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryButtonPressed: {
+    opacity: pressableOpacity.pressed,
   },
   primaryButtonText: {
     ...typography.button,

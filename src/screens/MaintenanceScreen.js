@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -18,14 +17,7 @@ import SectionHeader from '../components/SectionHeader';
 import StatusChip from '../components/StatusChip';
 import demoDevices from '../data/demoDevices';
 import { getAllMaintenance } from '../database/maintenanceRepository';
-import { scheduleTestNotification } from '../services/notificationService';
-import {
-  colors,
-  pressableOpacity,
-  radius,
-  spacing,
-  typography,
-} from '../theme/theme';
+import { colors, spacing, typography } from '../theme/theme';
 import { formatDateOnly, formatDateTime } from '../utils/dateUtils';
 import {
   filterMaintenanceByDueState,
@@ -66,8 +58,6 @@ export default function MaintenanceScreen({ navigation }) {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
-  const [testMessage, setTestMessage] = useState('');
-  const [testing, setTesting] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [filterKey, setFilterKey] = useState('all');
 
@@ -103,29 +93,6 @@ export default function MaintenanceScreen({ navigation }) {
     }, [db])
   );
 
-  async function handleTestNotification() {
-    if (testing) {
-      return;
-    }
-
-    setTesting(true);
-    setTestMessage('');
-
-    try {
-      const result = await scheduleTestNotification();
-
-      if (result.success === true) {
-        setTestMessage('Test bildirimi 10 saniye sonrasına planlandı.');
-      } else {
-        setTestMessage('Test bildirimi planlanırken bir hata oluştu.');
-      }
-    } catch (error) {
-      setTestMessage('Test bildirimi planlanırken bir hata oluştu.');
-    } finally {
-      setTesting(false);
-    }
-  }
-
   const query = useMemo(
     () => normalizeSearchText(searchText),
     [searchText]
@@ -146,28 +113,6 @@ export default function MaintenanceScreen({ navigation }) {
         title={`Bakım Kayıtları (${filteredRecords.length})`}
         subtitle="Kaydedilmiş bakım işlemlerini görüntüleyin."
       />
-
-      {__DEV__ ? (
-        <AppCard style={styles.testBox}>
-          <Text style={styles.testTitle}>Geliştirici Testi</Text>
-          <Pressable
-            style={({ pressed }) => [
-              styles.testButton,
-              testing ? styles.testButtonDisabled : null,
-              pressed && !testing ? styles.testButtonPressed : null,
-            ]}
-            onPress={handleTestNotification}
-            disabled={testing}
-          >
-            <Text style={styles.testButtonText}>
-              {testing ? 'Planlanıyor...' : 'Test Bildirimi (10 sn)'}
-            </Text>
-          </Pressable>
-          {testMessage ? (
-            <Text style={styles.testMessage}>{testMessage}</Text>
-          ) : null}
-        </AppCard>
-      ) : null}
 
       <SearchField
         value={searchText}
@@ -252,36 +197,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
     padding: spacing.xxl,
-  },
-  testBox: {
-    marginBottom: spacing.lg,
-  },
-  testTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    marginBottom: spacing.md,
-  },
-  testButton: {
-    backgroundColor: colors.primary,
-    borderRadius: radius.md,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-  },
-  testButtonPressed: {
-    backgroundColor: colors.primaryDark,
-  },
-  testButtonDisabled: {
-    opacity: pressableOpacity.disabled,
-  },
-  testButtonText: {
-    ...typography.button,
-    fontSize: 14,
-  },
-  testMessage: {
-    marginTop: spacing.md,
-    ...typography.meta,
-    lineHeight: 18,
   },
   loader: {
     marginTop: spacing.lg,

@@ -14,7 +14,14 @@ import { useSQLiteContext } from 'expo-sqlite';
 import demoDevices from '../data/demoDevices';
 import { saveFault } from '../database/faultRepository';
 import { getFaultTypeById } from '../data/troubleshootingRules';
-import { colors, radius, spacing, typography } from '../theme/theme';
+import {
+  colors,
+  pressableOpacity,
+  radius,
+  spacing,
+  typography,
+} from '../theme/theme';
+import { successHaptic, warningHaptic } from '../utils/haptics';
 import { persistFaultPhoto } from '../utils/photoStorage';
 
 export default function FaultResultScreen({ navigation, route }) {
@@ -48,6 +55,7 @@ export default function FaultResultScreen({ navigation, route }) {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
 
     if (!permission.granted) {
+      warningHaptic();
       setErrorMessage('Fotoğraf çekmek için kamera izni gerekli.');
       return;
     }
@@ -124,8 +132,10 @@ export default function FaultResultScreen({ navigation, route }) {
       );
 
       setSaved(true);
+      successHaptic();
       navigation.navigate('DeviceDetail', { deviceId });
     } catch (error) {
+      warningHaptic();
       setErrorMessage(
         'Kayıt veya fotoğraf kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.'
       );
@@ -196,17 +206,30 @@ export default function FaultResultScreen({ navigation, route }) {
 
       {showPhotoActions && !saving && !saved ? (
         <View style={styles.photoChoiceBox}>
-          <Pressable style={styles.primaryButton} onPress={takePhoto}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.primaryButton,
+              pressed ? styles.primaryButtonPressed : null,
+            ]}
+            onPress={takePhoto}
+          >
             <Text style={styles.primaryButtonText}>Fotoğraf Çek</Text>
           </Pressable>
           <Pressable
-            style={[styles.primaryButton, styles.galleryButton]}
+            style={({ pressed }) => [
+              styles.primaryButton,
+              styles.galleryButton,
+              pressed ? styles.primaryButtonPressed : null,
+            ]}
             onPress={pickFromGallery}
           >
             <Text style={styles.primaryButtonText}>Galeriden Seç</Text>
           </Pressable>
           <Pressable
-            style={styles.secondaryButton}
+            style={({ pressed }) => [
+              styles.secondaryButton,
+              pressed ? styles.secondaryButtonPressed : null,
+            ]}
             onPress={() => setShowPhotoActions(false)}
           >
             <Text style={styles.secondaryButtonText}>Vazgeç</Text>
@@ -217,9 +240,10 @@ export default function FaultResultScreen({ navigation, route }) {
       <Text style={styles.sectionTitle}>Durum</Text>
       <View style={styles.statusRow}>
         <Pressable
-          style={[
+          style={({ pressed }) => [
             styles.statusButton,
-            status === 'resolved' && styles.statusButtonSelected,
+            status === 'resolved' ? styles.statusButtonSelected : null,
+            pressed && !saving && !saved ? styles.statusButtonPressed : null,
           ]}
           onPress={() => !saving && !saved && setStatus('resolved')}
         >
@@ -234,9 +258,10 @@ export default function FaultResultScreen({ navigation, route }) {
         </Pressable>
 
         <Pressable
-          style={[
+          style={({ pressed }) => [
             styles.statusButton,
-            status === 'open' && styles.statusButtonSelected,
+            status === 'open' ? styles.statusButtonSelected : null,
+            pressed && !saving && !saved ? styles.statusButtonPressed : null,
           ]}
           onPress={() => !saving && !saved && setStatus('open')}
         >
@@ -278,9 +303,10 @@ export default function FaultResultScreen({ navigation, route }) {
 
       {status ? (
         <Pressable
-          style={[
+          style={({ pressed }) => [
             styles.primaryButton,
             (saving || saved) && styles.primaryButtonDisabled,
+            pressed && !saving && !saved ? styles.primaryButtonPressed : null,
           ]}
           onPress={handleComplete}
           disabled={saving || saved}
@@ -393,12 +419,17 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
+    minHeight: 44,
     paddingVertical: spacing.md,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   statusButtonSelected: {
     borderColor: colors.primary,
     backgroundColor: '#DBEAFE',
+  },
+  statusButtonPressed: {
+    opacity: pressableOpacity.pressed,
   },
   statusButtonText: {
     fontSize: 15,
@@ -442,15 +473,20 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: colors.primary,
     borderRadius: radius.md,
+    minHeight: 44,
     paddingVertical: spacing.lg,
     alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: spacing.md,
   },
   galleryButton: {
     backgroundColor: colors.accent,
   },
+  primaryButtonPressed: {
+    opacity: pressableOpacity.pressed,
+  },
   primaryButtonDisabled: {
-    opacity: 0.7,
+    opacity: pressableOpacity.disabled,
   },
   primaryButtonText: {
     ...typography.button,
@@ -462,9 +498,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
+    minHeight: 44,
     paddingVertical: spacing.md,
     alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: spacing.md,
+  },
+  secondaryButtonPressed: {
+    backgroundColor: colors.borderSubtle,
   },
   secondaryButtonText: {
     color: colors.textPrimary,
@@ -477,8 +518,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: '#FECACA',
+    minHeight: 44,
     paddingVertical: spacing.md,
     alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: spacing.md,
   },
   dangerButtonText: {

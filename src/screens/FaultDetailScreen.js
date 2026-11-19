@@ -27,6 +27,7 @@ import {
   spacing,
   typography,
 } from '../theme/theme';
+import { warningHaptic } from '../utils/haptics';
 
 function formatDateTime(isoString) {
   if (!isoString) {
@@ -140,6 +141,7 @@ export default function FaultDetailScreen({ route }) {
         answers,
       });
     } catch (error) {
+      warningHaptic();
       Alert.alert(
         'Rapor oluşturulamadı',
         'PDF saha raporu hazırlanırken bir hata oluştu.'
@@ -319,8 +321,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.primary,
+    minHeight: 44,
     paddingVertical: spacing.lg,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   reportButtonPressed: {
     backgroundColor: '#DBEAFE',

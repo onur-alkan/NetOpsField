@@ -411,9 +411,11 @@ const styles = StyleSheet.create({
   qrCta: {
     backgroundColor: colors.primary,
     borderRadius: radius.md,
+    minHeight: 44,
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.lg,
     marginBottom: spacing.xl,
+    justifyContent: 'center',
   },
   qrCtaPressed: {
     backgroundColor: colors.primaryDark,
@@ -446,11 +448,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
+    minHeight: 44,
     paddingVertical: spacing.md,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   quickActionPressed: {
     backgroundColor: colors.borderSubtle,
+    opacity: pressableOpacity.pressed,
   },
   quickActionText: {
     fontSize: 13,

@@ -21,30 +21,10 @@ function isPermissionGranted(permission) {
 
 export async function ensureNotificationChannel() {
   if (Platform.OS === 'android') {
-    if (__DEV__) {
-      console.log('Creating Android notification channel: maintenance-reminders');
-      console.log(
-        'Notification channel importance:',
-        DEFAULT_CHANNEL_IMPORTANCE,
-        typeof DEFAULT_CHANNEL_IMPORTANCE
-      );
-    }
-
-    await Notifications.setNotificationChannelAsync(
-      'maintenance-reminders',
-      {
-        name: 'Bakım Hatırlatmaları',
-        importance: DEFAULT_CHANNEL_IMPORTANCE,
-      }
-    );
-
-    const channel = await Notifications.getNotificationChannelAsync(
-      'maintenance-reminders'
-    );
-
-    if (__DEV__) {
-      console.log('Android notification channel:', channel);
-    }
+    await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+      name: 'Bakım Hatırlatmaları',
+      importance: DEFAULT_CHANNEL_IMPORTANCE,
+    });
   }
 }
 
@@ -53,20 +33,11 @@ export async function requestNotificationPermission() {
 
   const existing = await Notifications.getPermissionsAsync();
 
-  if (__DEV__) {
-    console.log('Notification permissions existing:', existing);
-  }
-
   if (isPermissionGranted(existing)) {
     return { granted: true };
   }
 
   const requested = await Notifications.requestPermissionsAsync();
-
-  if (__DEV__) {
-    console.log('Notification permissions requested:', requested);
-  }
-
   return { granted: isPermissionGranted(requested) };
 }
 
@@ -97,85 +68,21 @@ export async function scheduleMaintenanceReminder(deviceLabel, deviceId, nextDue
     return null;
   }
 
-  try {
-    const notificationId = await Notifications.scheduleNotificationAsync({
-      content: {
-        title: 'NetOps Field - Bakım Hatırlatması',
-        body: `${deviceLabel} cihazının planlanan bakım tarihi yaklaşıyor.`,
-        data: {
-          type: 'maintenance',
-          deviceId,
-        },
+  const notificationId = await Notifications.scheduleNotificationAsync({
+    content: {
+      title: 'NetOps Field - Bakım Hatırlatması',
+      body: `${deviceLabel} cihazının planlanan bakım tarihi yaklaşıyor.`,
+      data: {
+        type: 'maintenance',
+        deviceId,
       },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date: reminderDate,
-        channelId: CHANNEL_ID,
-      },
-    });
-
-    return notificationId;
-  } catch (error) {
-    if (__DEV__) {
-      console.error('Maintenance reminder scheduling failed:', error);
-    }
-    throw error;
-  }
-}
-
-export async function scheduleTestNotification() {
-  try {
-    await ensureNotificationChannel();
-
-    const permission = await requestNotificationPermission();
-    const granted = permission.granted === true;
-
-    if (__DEV__) {
-      console.log('Notification permission granted:', granted);
-    }
-
-    if (!granted) {
-      return { success: false, reason: 'permission-denied' };
-    }
-
-    const trigger = {
-      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-      seconds: 10,
-      repeats: false,
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: reminderDate,
       channelId: CHANNEL_ID,
-    };
+    },
+  });
 
-    const nextTrigger = await Notifications.getNextTriggerDateAsync(trigger);
-
-    if (__DEV__) {
-      console.log('Next notification trigger:', nextTrigger);
-    }
-
-    const identifier = await Notifications.scheduleNotificationAsync({
-      content: {
-        title: 'NetOps Field - Test',
-        body: 'Yerel bildirim sistemi çalışıyor.',
-      },
-      trigger,
-    });
-
-    if (__DEV__) {
-      console.log('Scheduled test notification id:', identifier);
-    }
-
-    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-
-    if (__DEV__) {
-      console.log('Scheduled notifications:', scheduled);
-    }
-
-    return { success: true, identifier };
-  } catch (error) {
-    console.error('Test notification scheduling error:', error);
-    return {
-      success: false,
-      reason: 'schedule-error',
-      error: String(error),
-    };
-  }
+  return notificationId;
 }

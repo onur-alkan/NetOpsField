@@ -20,8 +20,19 @@ import {
   requestNotificationPermission,
   scheduleMaintenanceReminder,
 } from '../services/notificationService';
-import { colors, radius, spacing, typography } from '../theme/theme';
+import {
+  colors,
+  pressableOpacity,
+  radius,
+  spacing,
+  typography,
+} from '../theme/theme';
 import { parseNextDueDate } from '../utils/dateUtils';
+import {
+  selectionHaptic,
+  successHaptic,
+  warningHaptic,
+} from '../utils/haptics';
 
 export default function MaintenanceCreateScreen({ navigation, route }) {
   const { deviceId } = route.params;
@@ -48,6 +59,7 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
       return;
     }
 
+    selectionHaptic();
     setCheckedItems((current) => ({
       ...current,
       [key]: !current[key],
@@ -64,6 +76,7 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
     const parsedDate = parseNextDueDate(nextDueText);
 
     if (!parsedDate.ok) {
+      warningHaptic();
       setErrorMessage(parsedDate.error);
       return;
     }
@@ -92,6 +105,7 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
       );
 
       setSaved(true);
+      successHaptic();
 
       let reminderMessage = '';
 
@@ -138,6 +152,7 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
         navigation.navigate('DeviceDetail', { deviceId });
       }
     } catch (error) {
+      warningHaptic();
       setErrorMessage(
         'Bakım kaydı kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.'
       );
@@ -158,7 +173,11 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
         return (
           <Pressable
             key={item.key}
-            style={[styles.checkRow, checked && styles.checkRowChecked]}
+            style={({ pressed }) => [
+              styles.checkRow,
+              checked ? styles.checkRowChecked : null,
+              pressed && !saving && !saved ? styles.checkRowPressed : null,
+            ]}
             onPress={() => toggleCheck(item.key)}
             disabled={saving || saved}
           >
@@ -198,9 +217,10 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
       ) : null}
 
       <Pressable
-        style={[
+        style={({ pressed }) => [
           styles.primaryButton,
           (saving || saved) && styles.primaryButtonDisabled,
+          pressed && !saving && !saved ? styles.primaryButtonPressed : null,
         ]}
         onPress={handleComplete}
         disabled={saving || saved}
@@ -246,6 +266,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
+    minHeight: 44,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
     marginBottom: spacing.md,
@@ -253,6 +274,9 @@ const styles = StyleSheet.create({
   checkRowChecked: {
     borderColor: colors.primary,
     backgroundColor: '#DBEAFE',
+  },
+  checkRowPressed: {
+    opacity: pressableOpacity.pressed,
   },
   checkMark: {
     width: 28,
@@ -300,11 +324,16 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: colors.primary,
     borderRadius: radius.md,
+    minHeight: 44,
     paddingVertical: spacing.lg,
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryButtonPressed: {
+    opacity: pressableOpacity.pressed,
   },
   primaryButtonDisabled: {
-    opacity: 0.7,
+    opacity: pressableOpacity.disabled,
   },
   primaryButtonText: {
     ...typography.button,

@@ -10,6 +10,7 @@ import {
   spacing,
   typography,
 } from '../theme/theme';
+import { selectionHaptic } from '../utils/haptics';
 
 export default function CreateFaultScreen({ navigation, route }) {
   const { deviceId } = route.params;
@@ -53,7 +54,10 @@ export default function CreateFaultScreen({ navigation, route }) {
                 selected && styles.cardSelected,
                 pressed ? styles.cardPressed : null,
               ]}
-              onPress={() => setSelectedFaultTypeId(faultType.id)}
+              onPress={() => {
+                selectionHaptic();
+                setSelectedFaultTypeId(faultType.id);
+              }}
             >
               <Text
                 style={[styles.cardText, selected && styles.cardTextSelected]}
@@ -130,11 +134,14 @@ const styles = StyleSheet.create({
     marginTop: spacing.xxxl,
     backgroundColor: colors.primary,
     borderRadius: radius.md,
+    minHeight: 44,
     paddingVertical: spacing.lg,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   primaryButtonPressed: {
     backgroundColor: colors.primaryDark,
+    opacity: pressableOpacity.pressed,
   },
   primaryButtonText: {
     ...typography.button,

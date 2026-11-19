@@ -140,8 +140,10 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: colors.primary,
     borderRadius: radius.md,
+    minHeight: 44,
     paddingVertical: spacing.lg,
     alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: spacing.md,
   },
   primaryButtonPressed: {
@@ -155,8 +157,10 @@ const styles = StyleSheet.create({
   secondaryButton: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
+    minHeight: 44,
     paddingVertical: spacing.lg,
     alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.border,
     marginBottom: spacing.xxxl,
