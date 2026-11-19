@@ -30,7 +30,7 @@ const troubleshootingRules = [
       },
       p5: {
         id: 'p5',
-        question: 'VLAN/uplink bilgileri kontrol edildi mi?',
+        question: 'VLAN / uplink bilgileri kontrol edildi mi?',
         yesNext: { type: 'result', id: 'p-further' },
         noNext: { type: 'result', id: 'p-vlan' },
       },

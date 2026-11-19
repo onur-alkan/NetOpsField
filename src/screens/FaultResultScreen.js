@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Image,
   Pressable,
@@ -22,12 +22,16 @@ import {
   typography,
 } from '../theme/theme';
 import { successHaptic, warningHaptic } from '../utils/haptics';
-import { persistFaultPhoto } from '../utils/photoStorage';
+import {
+  deletePersistedFaultPhoto,
+  persistFaultPhoto,
+} from '../utils/photoStorage';
 
 export default function FaultResultScreen({ navigation, route }) {
   const { deviceId, faultTypeId, resultId, startedAt, answers = [] } =
     route.params;
   const db = useSQLiteContext();
+  const saveLockRef = useRef(false);
 
   const device = demoDevices.find((item) => item.id === deviceId);
   const faultType = getFaultTypeById(faultTypeId);
@@ -91,12 +95,15 @@ export default function FaultResultScreen({ navigation, route }) {
   }
 
   async function handleComplete() {
-    if (!status || saving || saved) {
+    if (!status || saving || saved || saveLockRef.current) {
       return;
     }
 
+    saveLockRef.current = true;
     setSaving(true);
     setErrorMessage('');
+
+    let createdPhotoUri = null;
 
     try {
       const completedAt = new Date().toISOString();
@@ -104,6 +111,7 @@ export default function FaultResultScreen({ navigation, route }) {
 
       if (photoUri) {
         persistentPhotoUri = await persistFaultPhoto(photoUri);
+        createdPhotoUri = persistentPhotoUri;
       }
 
       await saveFault(
@@ -131,10 +139,16 @@ export default function FaultResultScreen({ navigation, route }) {
           : null
       );
 
+      createdPhotoUri = null;
       setSaved(true);
       successHaptic();
       navigation.navigate('DeviceDetail', { deviceId });
     } catch (error) {
+      if (createdPhotoUri) {
+        deletePersistedFaultPhoto(createdPhotoUri);
+      }
+
+      saveLockRef.current = false;
       warningHaptic();
       setErrorMessage(
         'Kayıt veya fotoğraf kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.'

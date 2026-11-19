@@ -37,3 +37,30 @@ export async function persistFaultPhoto(tempUri) {
 
   return destination.uri;
 }
+
+function isAppOwnedFaultPhotoUri(uri) {
+  if (typeof uri !== 'string' || !uri) {
+    return false;
+  }
+
+  return uri.includes('/netopsfield/fault-photos/');
+}
+
+export function deletePersistedFaultPhoto(uri) {
+  if (!isAppOwnedFaultPhotoUri(uri)) {
+    return false;
+  }
+
+  try {
+    const file = new File(uri);
+
+    if (file.exists) {
+      file.delete();
+    }
+
+    return true;
+  } catch (error) {
+    // Cleanup must never hide the original save failure.
+    return false;
+  }
+}

@@ -71,7 +71,7 @@ export default function AppNavigator() {
         <Stack.Screen
           name="Faults"
           component={FaultsScreen}
-          options={{ title: 'Arızalar' }}
+          options={{ title: 'Arıza Kayıtları' }}
         />
         <Stack.Screen
           name="Maintenance"

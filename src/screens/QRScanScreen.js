@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -15,22 +15,26 @@ export default function QRScanScreen({ navigation }) {
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const scanLockRef = useRef(false);
 
   useFocusEffect(
     useCallback(() => {
+      scanLockRef.current = false;
       setScanned(false);
       setNotFound(false);
     }, [])
   );
 
   function handleBarcodeScanned({ data }) {
-    if (scanned) {
+    if (scanLockRef.current || scanned) {
       return;
     }
 
+    scanLockRef.current = true;
     setScanned(true);
 
-    const device = demoDevices.find((item) => item.qrCode === data);
+    const normalizedData = typeof data === 'string' ? data.trim() : '';
+    const device = demoDevices.find((item) => item.qrCode === normalizedData);
 
     if (!device) {
       warningHaptic();
@@ -44,6 +48,7 @@ export default function QRScanScreen({ navigation }) {
   }
 
   function handleScanAgain() {
+    scanLockRef.current = false;
     setScanned(false);
     setNotFound(false);
   }

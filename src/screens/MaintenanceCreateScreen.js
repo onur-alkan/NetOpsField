@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -37,6 +37,7 @@ import {
 export default function MaintenanceCreateScreen({ navigation, route }) {
   const { deviceId } = route.params;
   const db = useSQLiteContext();
+  const saveLockRef = useRef(false);
   const device = demoDevices.find((item) => item.id === deviceId);
 
   const [checkedItems, setCheckedItems] = useState({});
@@ -67,7 +68,7 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
   }
 
   async function handleComplete() {
-    if (saving || saved) {
+    if (saving || saved || saveLockRef.current) {
       return;
     }
 
@@ -81,6 +82,7 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
       return;
     }
 
+    saveLockRef.current = true;
     setSaving(true);
 
     try {
@@ -152,6 +154,7 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
         navigation.navigate('DeviceDetail', { deviceId });
       }
     } catch (error) {
+      saveLockRef.current = false;
       warningHaptic();
       setErrorMessage(
         'Bakım kaydı kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.'

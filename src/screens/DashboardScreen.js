@@ -31,7 +31,7 @@ import { formatDateOnly, formatDateTime } from '../utils/dateUtils';
 
 const QUICK_ACTIONS = [
   { key: 'devices', title: 'Cihazlar', route: 'Devices' },
-  { key: 'faults', title: 'Arızalar', route: 'Faults' },
+  { key: 'faults', title: 'Arıza Kayıtları', route: 'Faults' },
   { key: 'maintenance', title: 'Bakım', route: 'Maintenance' },
 ];
 
