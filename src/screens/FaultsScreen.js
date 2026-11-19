@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -11,11 +11,26 @@ import { useSQLiteContext } from 'expo-sqlite';
 
 import AppCard from '../components/AppCard';
 import EmptyState from '../components/EmptyState';
+import FilterChipRow from '../components/FilterChipRow';
+import SearchField from '../components/SearchField';
 import SectionHeader from '../components/SectionHeader';
 import StatusChip from '../components/StatusChip';
 import demoDevices from '../data/demoDevices';
 import { getAllFaults } from '../database/faultRepository';
 import { colors, spacing, typography } from '../theme/theme';
+import {
+  getFaultFilterCategory,
+  includesSearch,
+  normalizeSearchText,
+} from '../utils/listFilters';
+
+const FAULT_FILTERS = [
+  { key: 'all', label: 'Tümü' },
+  { key: 'port', label: 'Port' },
+  { key: 'network', label: 'Ağ' },
+  { key: 'uplink', label: 'Uplink' },
+  { key: 'power', label: 'Güç' },
+];
 
 function formatDateTime(isoString) {
   if (!isoString) {
@@ -43,11 +58,34 @@ function getDeviceName(deviceId) {
   return device ? device.name : deviceId;
 }
 
+function matchesFaultSearch(fault, query) {
+  if (!query) {
+    return true;
+  }
+
+  const deviceName = getDeviceName(fault.device_id);
+  const fields = [
+    fault.device_id,
+    deviceName,
+    fault.fault_type_id,
+    fault.fault_type_title,
+    fault.result_title,
+    fault.result_description,
+    fault.recommendation,
+    fault.intervention_note,
+    statusLabel(fault.status),
+  ];
+
+  return fields.some((field) => includesSearch(field, query));
+}
+
 export default function FaultsScreen({ navigation }) {
   const db = useSQLiteContext();
   const [faults, setFaults] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
+  const [searchText, setSearchText] = useState('');
+  const [filterKey, setFilterKey] = useState('all');
 
   useFocusEffect(
     useCallback(() => {
@@ -81,11 +119,40 @@ export default function FaultsScreen({ navigation }) {
     }, [db])
   );
 
+  const query = useMemo(
+    () => normalizeSearchText(searchText),
+    [searchText]
+  );
+
+  const filteredFaults = useMemo(() => {
+    return faults.filter((fault) => {
+      const category = getFaultFilterCategory(fault);
+      const matchesFilter =
+        filterKey === 'all' ? true : category === filterKey;
+
+      return matchesFilter && matchesFaultSearch(fault, query);
+    });
+  }, [faults, filterKey, query]);
+
+  const isFiltered = query.length > 0 || filterKey !== 'all';
+
   return (
     <View style={styles.container}>
       <SectionHeader
-        title="Arızalar"
+        title={`Arızalar (${filteredFaults.length})`}
         subtitle="Kaydedilmiş arıza geçmişini görüntüleyin."
+      />
+
+      <SearchField
+        value={searchText}
+        onChangeText={setSearchText}
+        placeholder="Cihaz veya arıza ara"
+      />
+
+      <FilterChipRow
+        options={FAULT_FILTERS}
+        selectedKey={filterKey}
+        onSelect={setFilterKey}
       />
 
       {loading ? (
@@ -103,11 +170,26 @@ export default function FaultsScreen({ navigation }) {
         />
       ) : null}
 
-      {!loading && faults.length > 0 ? (
+      {!loading && !errorMessage && faults.length > 0 && isFiltered ? (
+        <Text style={styles.resultCount}>{filteredFaults.length} kayıt</Text>
+      ) : null}
+
+      {!loading &&
+      !errorMessage &&
+      faults.length > 0 &&
+      filteredFaults.length === 0 ? (
+        <EmptyState
+          title="Arıza kaydı bulunamadı"
+          description="Arama veya filtre kriterlerinizi değiştirin."
+        />
+      ) : null}
+
+      {!loading && !errorMessage && filteredFaults.length > 0 ? (
         <FlatList
-          data={faults}
+          data={filteredFaults}
           keyExtractor={(item) => String(item.id)}
           contentContainerStyle={styles.list}
+          keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => (
             <AppCard
               onPress={() =>
@@ -143,7 +225,11 @@ const styles = StyleSheet.create({
     padding: spacing.xxl,
   },
   loader: {
-    marginTop: spacing.xxl,
+    marginTop: spacing.lg,
+  },
+  resultCount: {
+    ...typography.meta,
+    marginBottom: spacing.md,
   },
   list: {
     gap: spacing.md,
