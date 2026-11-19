@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,7 +17,14 @@ import {
   getMaintenanceById,
   getMaintenanceChecks,
 } from '../database/maintenanceRepository';
-import { colors, spacing, typography } from '../theme/theme';
+import { generateMaintenanceReport } from '../services/reportService';
+import {
+  colors,
+  pressableOpacity,
+  radius,
+  spacing,
+  typography,
+} from '../theme/theme';
 import { formatDateOnly, formatDateTime } from '../utils/dateUtils';
 
 export default function MaintenanceDetailScreen({ route }) {
@@ -26,6 +35,7 @@ export default function MaintenanceDetailScreen({ route }) {
   const [checks, setChecks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -94,6 +104,29 @@ export default function MaintenanceDetailScreen({ route }) {
       ? maintenance.notes.trim()
       : 'Not girilmedi.';
 
+  async function handleExportPdf() {
+    if (exporting) {
+      return;
+    }
+
+    setExporting(true);
+
+    try {
+      await generateMaintenanceReport({
+        device: device || { id: maintenance.device_id, name: deviceName },
+        maintenance,
+        checks,
+      });
+    } catch (error) {
+      Alert.alert(
+        'Rapor oluşturulamadı',
+        'PDF bakım raporu hazırlanırken bir hata oluştu.'
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
@@ -134,6 +167,20 @@ export default function MaintenanceDetailScreen({ route }) {
           </View>
         </AppCard>
       ))}
+
+      <Pressable
+        style={({ pressed }) => [
+          styles.reportButton,
+          exporting ? styles.reportButtonDisabled : null,
+          pressed && !exporting ? styles.reportButtonPressed : null,
+        ]}
+        onPress={handleExportPdf}
+        disabled={exporting}
+      >
+        <Text style={styles.reportButtonText}>
+          {exporting ? 'PDF hazırlanıyor...' : 'PDF Bakım Raporu'}
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -231,6 +278,27 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     lineHeight: 22,
   },
+  reportButton: {
+    marginTop: spacing.xl,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    paddingVertical: spacing.lg,
+    alignItems: 'center',
+  },
+  reportButtonPressed: {
+    backgroundColor: '#DBEAFE',
+    opacity: pressableOpacity.pressed,
+  },
+  reportButtonDisabled: {
+    opacity: pressableOpacity.disabled,
+  },
+  reportButtonText: {
+    color: colors.primary,
+    fontSize: 15,
+    fontWeight: '700',
+  },
   errorText: {
     fontSize: 15,
     color: colors.danger,
@@ -238,3 +306,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+

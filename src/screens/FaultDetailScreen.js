@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Image,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,7 +19,14 @@ import {
   getFaultById,
   getPhotosByFault,
 } from '../database/faultRepository';
-import { colors, radius, spacing, typography } from '../theme/theme';
+import { generateFaultReport } from '../services/reportService';
+import {
+  colors,
+  pressableOpacity,
+  radius,
+  spacing,
+  typography,
+} from '../theme/theme';
 
 function formatDateTime(isoString) {
   if (!isoString) {
@@ -45,6 +54,7 @@ export default function FaultDetailScreen({ route }) {
   const [photo, setPhoto] = useState(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -116,6 +126,29 @@ export default function FaultDetailScreen({ route }) {
       ? fault.intervention_note.trim()
       : 'Not girilmedi.';
 
+  async function handleExportPdf() {
+    if (exporting) {
+      return;
+    }
+
+    setExporting(true);
+
+    try {
+      await generateFaultReport({
+        device: device || { id: fault.device_id, name: deviceName },
+        fault,
+        answers,
+      });
+    } catch (error) {
+      Alert.alert(
+        'Rapor oluşturulamadı',
+        'PDF saha raporu hazırlanırken bir hata oluştu.'
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
@@ -172,6 +205,20 @@ export default function FaultDetailScreen({ route }) {
           </AppCard>
         ))
       )}
+
+      <Pressable
+        style={({ pressed }) => [
+          styles.reportButton,
+          exporting ? styles.reportButtonDisabled : null,
+          pressed && !exporting ? styles.reportButtonPressed : null,
+        ]}
+        onPress={handleExportPdf}
+        disabled={exporting}
+      >
+        <Text style={styles.reportButtonText}>
+          {exporting ? 'PDF hazırlanıyor...' : 'PDF Saha Raporu'}
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -265,6 +312,27 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.primary,
     fontWeight: '600',
+  },
+  reportButton: {
+    marginTop: spacing.xl,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    paddingVertical: spacing.lg,
+    alignItems: 'center',
+  },
+  reportButtonPressed: {
+    backgroundColor: '#DBEAFE',
+    opacity: pressableOpacity.pressed,
+  },
+  reportButtonDisabled: {
+    opacity: pressableOpacity.disabled,
+  },
+  reportButtonText: {
+    color: colors.primary,
+    fontSize: 15,
+    fontWeight: '700',
   },
   errorText: {
     fontSize: 15,
