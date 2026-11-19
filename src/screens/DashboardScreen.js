@@ -148,7 +148,7 @@ export default function DashboardScreen({ navigation }) {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.hero}>
-        <Text style={styles.heroEyebrow}>NetOps Field</Text>
+        <Text style={styles.heroEyebrow}>OPERASYON ÖZETİ</Text>
         <Text style={styles.heroTitle}>Ağ Saha Operasyon Merkezi</Text>
         <Text style={styles.heroSubtitle}>
           Cihaz, arıza ve bakım operasyonlarını tek ekrandan yönetin.

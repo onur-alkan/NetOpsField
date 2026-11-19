@@ -70,7 +70,7 @@ export default function DevicesScreen({ navigation }) {
     <View style={styles.container}>
       <SectionHeader
         title={`Cihazlar (${filteredDevices.length})`}
-        subtitle="Demo ağ cihazlarını görüntüleyin."
+        subtitle="Cihaz envanterini görüntüleyin ve yönetin."
       />
 
       <SearchField

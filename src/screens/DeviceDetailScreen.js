@@ -21,7 +21,7 @@ export default function DeviceDetailScreen({ navigation, route }) {
       <View style={styles.container}>
         <EmptyState
           title="Cihaz bulunamadı"
-          description="Seçilen cihaz demo listesinde yer almıyor."
+          description="Cihaz bilgisi bulunamadı."
         />
       </View>
     );
