@@ -60,7 +60,7 @@ Do NOT add any of the following unless explicitly requested:
 - .NET backend
 - REST backend
 - cloud database
-- authentication system
+- authentication system (see Educational Demo Login exception below)
 - multi-user/RBAC system
 - AI/LLM features
 - SSH
@@ -70,8 +70,42 @@ Do NOT add any of the following unless explicitly requested:
 - live device monitoring
 - remote configuration
 - NMS functionality
+- Flutter
+- Dart
 
 Do not convert the project into a network monitoring or network management system.
+
+The required technology stack remains React Native + Expo + JavaScript only.
+
+---
+
+## Educational Demo Login Exception
+
+The instructor evaluation rubric explicitly allocates points to a Login screen
+("Login giriş kısmının olması").
+
+For that rubric criterion ONLY, a narrowly scoped educational local demo login
+is permitted:
+
+- Hardcoded demo credentials validated in JavaScript
+- In-memory session state (no persistent login)
+- Login and logout with mutually exclusive navigation trees
+- Clear UI labeling that this is local demo authentication, not production security
+
+The React Native + Expo + JavaScript technology stack remains mandatory.
+
+Still forbidden unless separately and explicitly approved:
+
+- Firebase / Supabase / any cloud authentication
+- Custom backend authentication
+- Registration, password reset, email verification
+- Biometric login
+- Multi-user accounts or RBAC
+- Persistent sessions / remember-me storage
+- Treating demo credentials as production secrets or security claims
+
+Logout must never clear, reset, or reseed SQLite operational data, photos, or
+scheduled maintenance notifications.
 
 ---
 
@@ -258,6 +292,18 @@ Its user flow must also be tested.
   - `android/` and `local.properties` remain generated/local and are not source of truth.
   - `expo-splash-screen` remains a dependency but its config plugin is intentionally not enabled.
   - `expo-dev-client` is not part of the final intended project dependencies.
+  - Unresolved Expo Doctor compatibility note (not a Login regression): after Expo SDK 58
+    recommendation matrix advanced (for example expo ~58.1.x), `npx expo-doctor@latest`
+    may report 19/20 while package.json, package-lock.json and node_modules remain
+    internally consistent on the previously verified SDK 58.0.x pin set. Dependency
+    alignment is deferred to a separate controlled phase after CRUD implementation.
+    Do not treat 19/20 as 20/20 and do not suppress the failing check.
+- Phase 7 completed: Dashboard, list polish, PDF reports, haptics and demo readiness.
+- Phase 8A implemented: educational local demo login and logout
+  (in-memory session; no cloud auth; no backend auth; no persistent session;
+  no SQLite remount on session change). Corrective Phase 8A.2 hardening in progress
+  (logout dialog guard, stale validation error clearing, demo-account discoverability).
+  Final manual device verification is not marked completed.
 
 Next milestone:
-Phase 7 - Dashboard, testing and final demo.
+Phase 8B - Fault-record CRUD (update/delete) for rubric completion, after Login commit approval.

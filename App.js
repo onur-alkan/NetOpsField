@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { SQLiteProvider } from 'expo-sqlite';
 
 import initializeDatabase from './src/database/initializeDatabase';
@@ -10,9 +11,23 @@ async function prepareDatabase(db) {
 }
 
 export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  function handleLoginSuccess() {
+    setIsAuthenticated(true);
+  }
+
+  function handleLogout() {
+    setIsAuthenticated(false);
+  }
+
   return (
     <SQLiteProvider databaseName="netopsfield.db" onInit={prepareDatabase}>
-      <AppNavigator />
+      <AppNavigator
+        isAuthenticated={isAuthenticated}
+        onLoginSuccess={handleLoginSuccess}
+        onLogout={handleLogout}
+      />
     </SQLiteProvider>
   );
 }
