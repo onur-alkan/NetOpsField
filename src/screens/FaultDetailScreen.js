@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -9,13 +9,14 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, usePreventRemove } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 
 import AppCard from '../components/AppCard';
 import StatusChip from '../components/StatusChip';
 import demoDevices from '../data/demoDevices';
 import {
+  deleteFault,
   getFaultAnswers,
   getFaultById,
   getPhotosByFault,
@@ -28,7 +29,9 @@ import {
   spacing,
   typography,
 } from '../theme/theme';
-import { warningHaptic } from '../utils/haptics';
+import { createConfirmDialogGuard } from '../utils/confirmDialogGuard';
+import { successHaptic, warningHaptic } from '../utils/haptics';
+import { cleanupDeletedFaultPhotoUris } from '../utils/photoStorage';
 
 function formatDateTime(isoString) {
   if (!isoString) {
@@ -51,18 +54,36 @@ export default function FaultDetailScreen({ navigation, route }) {
   const { faultId } = route.params;
   const db = useSQLiteContext();
 
+  const deleteDialogGuardRef = useRef(null);
+  const deleteLockRef = useRef(false);
+  const exitRequestedRef = useRef(false);
+
+  if (deleteDialogGuardRef.current === null) {
+    deleteDialogGuardRef.current = createConfirmDialogGuard();
+  }
+
   const [fault, setFault] = useState(null);
   const [answers, setAnswers] = useState([]);
   const [photo, setPhoto] = useState(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
   const [exporting, setExporting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleted, setDeleted] = useState(false);
+  const [leaveAllowed, setLeaveAllowed] = useState(false);
+  const [actionError, setActionError] = useState('');
+
+  const preventLeave = !leaveAllowed && deleting;
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
 
       async function loadDetail() {
+        if (deleted || deleteLockRef.current) {
+          return;
+        }
+
         setLoading(true);
         setErrorMessage('');
 
@@ -102,40 +123,141 @@ export default function FaultDetailScreen({ navigation, route }) {
       return () => {
         active = false;
       };
-    }, [db, faultId])
+    }, [db, faultId, deleted])
   );
 
-  if (loading) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator color={colors.primary} />
-      </View>
-    );
+  useEffect(() => {
+    if (!leaveAllowed || !exitRequestedRef.current) {
+      return;
+    }
+
+    exitRequestedRef.current = false;
+    navigation.goBack();
+  }, [leaveAllowed, navigation]);
+
+  usePreventRemove(preventLeave, () => {
+    // Deletion in progress: block navigation-controlled removal silently.
+  });
+
+  const requestSafeExit = useCallback(() => {
+    exitRequestedRef.current = true;
+    setLeaveAllowed(true);
+  }, []);
+
+  async function performDelete() {
+    if (deleteLockRef.current || deleting || deleted || !fault) {
+      return;
+    }
+
+    deleteLockRef.current = true;
+    setDeleting(true);
+    setActionError('');
+
+    try {
+      const result = await deleteFault(db, faultId);
+
+      if (!result.ok) {
+        deleteLockRef.current = false;
+        setDeleting(false);
+        warningHaptic();
+
+        if (result.reason === 'not_found' || result.reason === 'invalid_id') {
+          setActionError('Arıza kaydı bulunamadı.');
+          setFault(null);
+          setErrorMessage('Arıza kaydı bulunamadı.');
+          // Record is gone: keep dialog guard locked; no retry of a missing row.
+          return;
+        }
+
+        // Transient persistence failure: allow a later confirmation retry.
+        deleteDialogGuardRef.current?.resetForRetry();
+        setActionError(
+          'Arıza kaydı silinirken bir hata oluştu. Lütfen tekrar deneyin.'
+        );
+        return;
+      }
+
+      setDeleted(true);
+
+      try {
+        await cleanupDeletedFaultPhotoUris(db, result.photoUris);
+      } catch (cleanupError) {
+        // DB delete already committed. Cleanup failure must not retry SQL DELETE.
+      }
+
+      successHaptic();
+      setDeleting(false);
+      requestSafeExit();
+    } catch (error) {
+      deleteLockRef.current = false;
+      setDeleting(false);
+      deleteDialogGuardRef.current?.resetForRetry();
+      warningHaptic();
+      setActionError(
+        'Arıza kaydı silinirken bir hata oluştu. Lütfen tekrar deneyin.'
+      );
+    }
   }
 
-  if (errorMessage || !fault) {
-    return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>
-          {errorMessage || 'Arıza kaydı bulunamadı.'}
-        </Text>
-      </View>
-    );
-  }
+  function requestDelete() {
+    if (
+      loading ||
+      exporting ||
+      deleting ||
+      deleted ||
+      !fault ||
+      deleteLockRef.current
+    ) {
+      return;
+    }
 
-  const device = demoDevices.find((item) => item.id === fault.device_id);
-  const deviceName = device ? device.name : fault.device_id;
-  const noteText =
-    fault.intervention_note && fault.intervention_note.trim()
-      ? fault.intervention_note.trim()
-      : 'Not girilmedi.';
+    const guard = deleteDialogGuardRef.current;
+
+    if (!guard.tryBegin()) {
+      return;
+    }
+
+    try {
+      Alert.alert(
+        'Arıza kaydı silinsin mi?',
+        'Bu arıza kaydı, ilişkili kontrol cevapları ve uygulamada saklanan fotoğraflarıyla birlikte silinecektir. Bu işlem geri alınamaz.',
+        [
+          {
+            text: 'Vazgeç',
+            style: 'cancel',
+            onPress: () => {
+              guard.releaseIfPending();
+            },
+          },
+          {
+            text: 'Kaydı Sil',
+            style: 'destructive',
+            onPress: () => {
+              guard.confirmOnce(() => {
+                performDelete();
+              });
+            },
+          },
+        ],
+        {
+          cancelable: true,
+          onDismiss: () => {
+            guard.releaseIfPending();
+          },
+        }
+      );
+    } catch (error) {
+      guard.releaseIfPending();
+    }
+  }
 
   async function handleExportPdf() {
-    if (exporting || loading) {
+    if (exporting || loading || deleting || deleted) {
       return;
     }
 
     setExporting(true);
+    setActionError('');
 
     try {
       const [faultRow, answerRows] = await Promise.all([
@@ -178,6 +300,32 @@ export default function FaultDetailScreen({ navigation, route }) {
     }
   }
 
+  if (loading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator color={colors.primary} />
+      </View>
+    );
+  }
+
+  if (errorMessage || !fault) {
+    return (
+      <View style={styles.centered}>
+        <Text style={styles.errorText}>
+          {errorMessage || 'Arıza kaydı bulunamadı.'}
+        </Text>
+      </View>
+    );
+  }
+
+  const device = demoDevices.find((item) => item.id === fault.device_id);
+  const deviceName = device ? device.name : fault.device_id;
+  const noteText =
+    fault.intervention_note && fault.intervention_note.trim()
+      ? fault.intervention_note.trim()
+      : 'Not girilmedi.';
+  const actionsDisabled = exporting || deleting || deleted;
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
@@ -216,11 +364,17 @@ export default function FaultDetailScreen({ navigation, route }) {
       <Pressable
         style={({ pressed }) => [
           styles.editButton,
-          pressed ? styles.editButtonPressed : null,
+          actionsDisabled ? styles.editButtonDisabled : null,
+          pressed && !actionsDisabled ? styles.editButtonPressed : null,
         ]}
-        onPress={() => navigation.navigate('FaultEdit', { faultId })}
+        onPress={() =>
+          !actionsDisabled &&
+          navigation.navigate('FaultEdit', { faultId })
+        }
+        disabled={actionsDisabled}
         accessibilityRole="button"
         accessibilityLabel="Arıza kaydını düzenle"
+        accessibilityState={{ disabled: actionsDisabled }}
       >
         <Text style={styles.editButtonText}>Notu Düzenle</Text>
       </Pressable>
@@ -247,17 +401,43 @@ export default function FaultDetailScreen({ navigation, route }) {
         ))
       )}
 
+      {actionError ? (
+        <Text style={styles.actionErrorText} accessibilityLiveRegion="polite">
+          {actionError}
+        </Text>
+      ) : null}
+
       <Pressable
         style={({ pressed }) => [
           styles.reportButton,
-          exporting ? styles.reportButtonDisabled : null,
-          pressed && !exporting ? styles.reportButtonPressed : null,
+          actionsDisabled ? styles.reportButtonDisabled : null,
+          pressed && !actionsDisabled ? styles.reportButtonPressed : null,
         ]}
         onPress={handleExportPdf}
-        disabled={exporting}
+        disabled={actionsDisabled}
+        accessibilityRole="button"
+        accessibilityLabel="PDF saha raporu"
+        accessibilityState={{ disabled: actionsDisabled }}
       >
         <Text style={styles.reportButtonText}>
           {exporting ? 'PDF hazırlanıyor...' : 'PDF Saha Raporu'}
+        </Text>
+      </Pressable>
+
+      <Pressable
+        style={({ pressed }) => [
+          styles.deleteButton,
+          actionsDisabled ? styles.deleteButtonDisabled : null,
+          pressed && !actionsDisabled ? styles.deleteButtonPressed : null,
+        ]}
+        onPress={requestDelete}
+        disabled={actionsDisabled}
+        accessibilityRole="button"
+        accessibilityLabel="Arıza kaydını sil"
+        accessibilityState={{ disabled: actionsDisabled }}
+      >
+        <Text style={styles.deleteButtonText}>
+          {deleted ? 'Silindi' : deleting ? 'Siliniyor...' : 'Kaydı Sil'}
         </Text>
       </Pressable>
     </ScrollView>
@@ -367,6 +547,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryDark,
     opacity: pressableOpacity.pressed,
   },
+  editButtonDisabled: {
+    opacity: pressableOpacity.disabled,
+  },
   editButtonText: {
     ...typography.button,
     fontSize: 15,
@@ -377,8 +560,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.primary,
-    minHeight: 44,
-    paddingVertical: spacing.lg,
+    minHeight: 48,
+    paddingVertical: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -393,6 +576,36 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: 15,
     fontWeight: '700',
+  },
+  deleteButton: {
+    marginTop: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.danger,
+    minHeight: 48,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteButtonPressed: {
+    backgroundColor: '#FEE2E2',
+    opacity: pressableOpacity.pressed,
+  },
+  deleteButtonDisabled: {
+    opacity: pressableOpacity.disabled,
+  },
+  deleteButtonText: {
+    color: colors.danger,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  actionErrorText: {
+    fontSize: 14,
+    color: colors.danger,
+    lineHeight: 20,
+    marginTop: spacing.md,
+    textAlign: 'center',
   },
   errorText: {
     fontSize: 15,
