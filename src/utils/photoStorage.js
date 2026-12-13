@@ -1,6 +1,10 @@
 import { Directory, File, Paths } from 'expo-file-system';
 
-import { isUriContainedInDirectory } from './uriPath';
+import {
+  getStrictOwnedFileIdentity,
+  isUriContainedInDirectory,
+  mayShareOwnedFileIdentity,
+} from './uriPath';
 
 function getExtensionFromUri(uri) {
   const cleanUri = uri.split('?')[0];
@@ -32,7 +36,11 @@ function getFaultPhotosDirectoryUri() {
   return new Directory(Paths.document, 'netopsfield', 'fault-photos').uri;
 }
 
-export { isUriContainedInDirectory };
+export {
+  getStrictOwnedFileIdentity,
+  isUriContainedInDirectory,
+  mayShareOwnedFileIdentity,
+};
 
 export function isAppOwnedFaultPhotoUri(uri) {
   try {
@@ -55,12 +63,16 @@ export async function persistFaultPhoto(tempUri) {
 }
 
 export function deletePersistedFaultPhoto(uri) {
-  if (!isAppOwnedFaultPhotoUri(uri)) {
+  const directoryUri = getFaultPhotosDirectoryUri();
+  const identity = getStrictOwnedFileIdentity(uri, directoryUri);
+
+  if (!identity) {
     return false;
   }
 
   try {
-    const file = new File(uri);
+    // Delete using the validated canonical identity string.
+    const file = new File(identity);
 
     if (file.exists) {
       file.delete();
@@ -75,10 +87,12 @@ export function deletePersistedFaultPhoto(uri) {
 
 /**
  * Post-commit cleanup for photos that belonged to a deleted fault.
- * Skips URIs still referenced by surviving photo rows.
+ * Skips URIs still referenced by surviving photo rows, including
+ * path-equivalent / encoded aliases of the same owned file.
  * Database and filesystem operations are intentionally not atomic.
  */
 export async function cleanupDeletedFaultPhotoUris(db, uris) {
+  const directoryUri = getFaultPhotosDirectoryUri();
   const uniqueUris = [];
   const seen = new Set();
 
@@ -91,10 +105,24 @@ export async function cleanupDeletedFaultPhotoUris(db, uris) {
     uniqueUris.push(uri);
   }
 
+  let survivingRows = null;
+
+  try {
+    survivingRows = await db.getAllAsync(`SELECT uri FROM photos`);
+  } catch (error) {
+    return uniqueUris.map((uri) => ({
+      uri,
+      deleted: false,
+      reason: 'reference_check_failed',
+    }));
+  }
+
   const results = [];
 
   for (const uri of uniqueUris) {
-    if (!isAppOwnedFaultPhotoUri(uri)) {
+    const identity = getStrictOwnedFileIdentity(uri, directoryUri);
+
+    if (!identity) {
       results.push({
         uri,
         deleted: false,
@@ -103,28 +131,35 @@ export async function cleanupDeletedFaultPhotoUris(db, uris) {
       continue;
     }
 
-    try {
-      const remaining = await db.getFirstAsync(
-        `SELECT id
-         FROM photos
-         WHERE uri = ?
-         LIMIT 1`,
-        [uri]
-      );
+    let blocked = false;
 
-      if (remaining) {
-        results.push({
-          uri,
-          deleted: false,
-          reason: 'still_referenced',
-        });
-        continue;
+    try {
+      for (const row of survivingRows || []) {
+        const otherUri = row?.uri;
+
+        if (typeof otherUri !== 'string' || !otherUri) {
+          continue;
+        }
+
+        if (mayShareOwnedFileIdentity(uri, otherUri, directoryUri)) {
+          blocked = true;
+          break;
+        }
       }
     } catch (error) {
       results.push({
         uri,
         deleted: false,
         reason: 'reference_check_failed',
+      });
+      continue;
+    }
+
+    if (blocked) {
+      results.push({
+        uri,
+        deleted: false,
+        reason: 'still_referenced',
       });
       continue;
     }

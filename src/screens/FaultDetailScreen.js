@@ -56,6 +56,8 @@ export default function FaultDetailScreen({ navigation, route }) {
 
   const deleteDialogGuardRef = useRef(null);
   const deleteLockRef = useRef(false);
+  const exportLockRef = useRef(false);
+  const editLockRef = useRef(false);
   const exitRequestedRef = useRef(false);
 
   if (deleteDialogGuardRef.current === null) {
@@ -70,14 +72,34 @@ export default function FaultDetailScreen({ navigation, route }) {
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [leaveAllowed, setLeaveAllowed] = useState(false);
   const [actionError, setActionError] = useState('');
 
   const preventLeave = !leaveAllowed && deleting;
 
+  function isIncompatibleActionActive() {
+    const snapshot = deleteDialogGuardRef.current?.getSnapshot();
+
+    return (
+      loading ||
+      exporting ||
+      deleting ||
+      deleted ||
+      deleteLockRef.current ||
+      exportLockRef.current ||
+      editLockRef.current ||
+      !!snapshot?.dialogOpen ||
+      deleteDialogOpen
+    );
+  }
+
   useFocusEffect(
     useCallback(() => {
       let active = true;
+
+      // Returning from FaultEdit restores edit availability.
+      editLockRef.current = false;
 
       async function loadDetail() {
         if (deleted || deleteLockRef.current) {
@@ -145,12 +167,23 @@ export default function FaultDetailScreen({ navigation, route }) {
   }, []);
 
   async function performDelete() {
-    if (deleteLockRef.current || deleting || deleted || !fault) {
+    if (
+      deleteLockRef.current ||
+      deleting ||
+      deleted ||
+      !fault ||
+      exportLockRef.current ||
+      exporting ||
+      editLockRef.current
+    ) {
+      deleteDialogGuardRef.current?.resetForRetry();
+      setDeleteDialogOpen(false);
       return;
     }
 
     deleteLockRef.current = true;
     setDeleting(true);
+    setDeleteDialogOpen(false);
     setActionError('');
 
     try {
@@ -200,22 +233,18 @@ export default function FaultDetailScreen({ navigation, route }) {
   }
 
   function requestDelete() {
-    if (
-      loading ||
-      exporting ||
-      deleting ||
-      deleted ||
-      !fault ||
-      deleteLockRef.current
-    ) {
+    if (isIncompatibleActionActive() || !fault) {
       return;
     }
 
     const guard = deleteDialogGuardRef.current;
+    const session = guard.tryBegin();
 
-    if (!guard.tryBegin()) {
+    if (!session) {
       return;
     }
+
+    setDeleteDialogOpen(true);
 
     try {
       Alert.alert(
@@ -226,14 +255,28 @@ export default function FaultDetailScreen({ navigation, route }) {
             text: 'Vazgeç',
             style: 'cancel',
             onPress: () => {
-              guard.releaseIfPending();
+              session.release();
+              setDeleteDialogOpen(false);
             },
           },
           {
             text: 'Kaydı Sil',
             style: 'destructive',
             onPress: () => {
-              guard.confirmOnce(() => {
+              session.confirm(() => {
+                if (
+                  exportLockRef.current ||
+                  exporting ||
+                  editLockRef.current
+                ) {
+                  deleteDialogGuardRef.current?.resetForRetry();
+                  setDeleteDialogOpen(false);
+                  setActionError(
+                    'Başka bir işlem sürerken silme tamamlanamadı. Lütfen tekrar deneyin.'
+                  );
+                  return;
+                }
+
                 performDelete();
               });
             },
@@ -242,20 +285,35 @@ export default function FaultDetailScreen({ navigation, route }) {
         {
           cancelable: true,
           onDismiss: () => {
-            guard.releaseIfPending();
+            session.release();
+            setDeleteDialogOpen(false);
           },
         }
       );
     } catch (error) {
-      guard.releaseIfPending();
+      session.release();
+      setDeleteDialogOpen(false);
     }
   }
 
-  async function handleExportPdf() {
-    if (exporting || loading || deleting || deleted) {
+  function requestEdit() {
+    if (isIncompatibleActionActive() || !fault) {
       return;
     }
 
+    editLockRef.current = true;
+    navigation.navigate('FaultEdit', { faultId });
+  }
+
+  async function handleExportPdf() {
+    if (
+      exportLockRef.current ||
+      isIncompatibleActionActive()
+    ) {
+      return;
+    }
+
+    exportLockRef.current = true;
     setExporting(true);
     setActionError('');
 
@@ -296,6 +354,7 @@ export default function FaultDetailScreen({ navigation, route }) {
         'PDF saha raporu hazırlanırken bir hata oluştu.'
       );
     } finally {
+      exportLockRef.current = false;
       setExporting(false);
     }
   }
@@ -324,7 +383,8 @@ export default function FaultDetailScreen({ navigation, route }) {
     fault.intervention_note && fault.intervention_note.trim()
       ? fault.intervention_note.trim()
       : 'Not girilmedi.';
-  const actionsDisabled = exporting || deleting || deleted;
+  const actionsDisabled =
+    exporting || deleting || deleted || deleteDialogOpen;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -367,10 +427,7 @@ export default function FaultDetailScreen({ navigation, route }) {
           actionsDisabled ? styles.editButtonDisabled : null,
           pressed && !actionsDisabled ? styles.editButtonPressed : null,
         ]}
-        onPress={() =>
-          !actionsDisabled &&
-          navigation.navigate('FaultEdit', { faultId })
-        }
+        onPress={requestEdit}
         disabled={actionsDisabled}
         accessibilityRole="button"
         accessibilityLabel="Arıza kaydını düzenle"

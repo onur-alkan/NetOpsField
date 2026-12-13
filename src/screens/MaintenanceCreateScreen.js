@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -8,18 +8,13 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { usePreventRemove } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 
 import demoDevices from '../data/demoDevices';
 import maintenanceChecklist from '../data/maintenanceChecklist';
-import {
-  saveMaintenance,
-  updateMaintenanceNotificationId,
-} from '../database/maintenanceRepository';
-import {
-  requestNotificationPermission,
-  scheduleMaintenanceReminder,
-} from '../services/notificationService';
+import { saveMaintenance } from '../database/maintenanceRepository';
+import { applyMaintenanceReminderAfterCommit } from '../services/maintenanceReminderLifecycle';
 import {
   colors,
   pressableOpacity,
@@ -38,6 +33,7 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
   const { deviceId } = route.params;
   const db = useSQLiteContext();
   const saveLockRef = useRef(false);
+  const exitRequestedRef = useRef(false);
   const device = demoDevices.find((item) => item.id === deviceId);
 
   const [checkedItems, setCheckedItems] = useState({});
@@ -45,7 +41,26 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
   const [nextDueText, setNextDueText] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [leaveAllowed, setLeaveAllowed] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  const preventLeave = !leaveAllowed && saving;
+
+  useEffect(() => {
+    if (!leaveAllowed || !exitRequestedRef.current) {
+      return;
+    }
+
+    exitRequestedRef.current = false;
+    navigation.popTo('DeviceDetail', { deviceId });
+  }, [leaveAllowed, navigation, deviceId]);
+
+  usePreventRemove(preventLeave, () => {});
+
+  const requestReturnToDeviceDetail = useCallback(() => {
+    exitRequestedRef.current = true;
+    setLeaveAllowed(true);
+  }, []);
 
   if (!device) {
     return (
@@ -106,52 +121,41 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
         checks
       );
 
+      // DB commit succeeded. Keep saveLock/saved so CREATE cannot duplicate-write.
       setSaved(true);
       successHaptic();
 
+      // Notification reconcile/schedule is post-commit and not atomic with SQLite.
       let reminderMessage = '';
 
-      if (parsedDate.date) {
-        try {
-          const permission = await requestNotificationPermission();
+      try {
+        const reminderResult = await applyMaintenanceReminderAfterCommit({
+          db,
+          deviceId,
+          deviceLabel: device.name,
+          maintenanceId,
+          nextDueDate: parsedDate.date || null,
+        });
 
-          if (!permission.granted) {
-            reminderMessage =
-              'Bakım kaydedildi ancak bildirim izni verilmediği için hatırlatma oluşturulamadı.';
-          } else {
-            const notificationId = await scheduleMaintenanceReminder(
-              device.name,
-              deviceId,
-              parsedDate.date
-            );
-
-            if (notificationId) {
-              await updateMaintenanceNotificationId(
-                db,
-                maintenanceId,
-                notificationId
-              );
-            } else {
-              reminderMessage =
-                'Bakım kaydedildi ancak hatırlatma zamanı uygun olmadığı için bildirim planlanamadı.';
-            }
-          }
-        } catch (error) {
-          reminderMessage =
-            'Bakım kaydedildi ancak hatırlatma oluşturulurken bir sorun oluştu.';
+        if (reminderResult?.warning) {
+          reminderMessage = reminderResult.warning;
         }
+      } catch (error) {
+        reminderMessage =
+          'Bakım kaydedildi ancak hatırlatma oluşturulurken bir sorun oluştu.';
       }
 
       if (reminderMessage) {
         Alert.alert('Bilgi', reminderMessage, [
           {
             text: 'Tamam',
-            onPress: () =>
-              navigation.navigate('DeviceDetail', { deviceId }),
+            onPress: () => {
+              requestReturnToDeviceDetail();
+            },
           },
         ]);
       } else {
-        navigation.navigate('DeviceDetail', { deviceId });
+        requestReturnToDeviceDetail();
       }
     } catch (error) {
       saveLockRef.current = false;

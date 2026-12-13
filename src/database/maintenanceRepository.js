@@ -49,12 +49,29 @@ export async function updateMaintenanceNotificationId(
   maintenanceId,
   notificationId
 ) {
-  await db.runAsync(
+  const result = await db.runAsync(
     `UPDATE maintenance_logs
      SET notification_id = ?
      WHERE id = ?`,
     [notificationId, maintenanceId]
   );
+
+  return {
+    changes: Number(result?.changes || 0),
+  };
+}
+
+export async function clearMaintenanceNotificationId(db, maintenanceId) {
+  const result = await db.runAsync(
+    `UPDATE maintenance_logs
+     SET notification_id = NULL
+     WHERE id = ?`,
+    [maintenanceId]
+  );
+
+  return {
+    changes: Number(result?.changes || 0),
+  };
 }
 
 export async function getAllMaintenance(db) {

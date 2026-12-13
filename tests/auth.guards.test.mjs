@@ -95,102 +95,212 @@ describe('demoAuth (educational local credentials)', () => {
 describe('createConfirmDialogGuard (pure JS; not native Alert)', () => {
   it('accepts first dialog begin and rejects duplicate begin', () => {
     const guard = createConfirmDialogGuard();
-    assert.equal(guard.tryBegin(), true);
-    assert.equal(guard.tryBegin(), false);
-    assert.deepEqual(guard.getSnapshot(), { dialogOpen: true, confirmed: false });
+    const session = guard.tryBegin();
+    assert.ok(session);
+    assert.equal(guard.tryBegin(), null);
+    assert.equal(guard.getSnapshot().dialogOpen, true);
+    assert.equal(guard.getSnapshot().confirmed, false);
   });
 
-  it('cancel/dismiss via releaseIfPending unlocks the guard', () => {
+  it('cancel/dismiss via session.release unlocks the guard', () => {
     const guard = createConfirmDialogGuard();
-    assert.equal(guard.tryBegin(), true);
-    guard.releaseIfPending();
-    assert.deepEqual(guard.getSnapshot(), { dialogOpen: false, confirmed: false });
-    assert.equal(guard.tryBegin(), true);
+    const session = guard.tryBegin();
+    session.release();
+    assert.deepEqual(
+      { dialogOpen: guard.getSnapshot().dialogOpen, confirmed: guard.getSnapshot().confirmed },
+      { dialogOpen: false, confirmed: false }
+    );
+    assert.ok(guard.tryBegin());
   });
 
-  it('confirmOnce executes once and ignores duplicate confirmation', () => {
+  it('cancelled session cannot confirm (stale confirm after release)', () => {
     const guard = createConfirmDialogGuard();
-    assert.equal(guard.tryBegin(), true);
+    const session = guard.tryBegin();
+    session.release();
+
+    let calls = 0;
+    const accepted = session.confirm(() => {
+      calls += 1;
+    });
+
+    assert.equal(accepted, false);
+    assert.equal(calls, 0);
+    assert.equal(guard.getSnapshot().confirmed, false);
+  });
+
+  it('confirm executes once and ignores duplicate confirmation', () => {
+    const guard = createConfirmDialogGuard();
+    const session = guard.tryBegin();
 
     let calls = 0;
     assert.equal(
-      guard.confirmOnce(() => {
+      session.confirm(() => {
         calls += 1;
       }),
       true
     );
     assert.equal(
-      guard.confirmOnce(() => {
+      session.confirm(() => {
         calls += 1;
       }),
       false
     );
     assert.equal(calls, 1);
-    assert.deepEqual(guard.getSnapshot(), { dialogOpen: true, confirmed: true });
-    assert.equal(guard.tryBegin(), false);
+    assert.equal(guard.getSnapshot().confirmed, true);
+    assert.equal(guard.tryBegin(), null);
   });
 
-  it('releaseIfPending does not unlock after confirmation', () => {
+  it('session.release does not unlock after confirmation', () => {
     const guard = createConfirmDialogGuard();
-    guard.tryBegin();
-    guard.confirmOnce(() => {});
-    guard.releaseIfPending();
-    assert.deepEqual(guard.getSnapshot(), { dialogOpen: true, confirmed: true });
+    const session = guard.tryBegin();
+    session.confirm(() => {});
+    session.release();
+    assert.equal(guard.getSnapshot().confirmed, true);
+    assert.equal(guard.getSnapshot().dialogOpen, true);
+  });
+
+  it('old session release cannot cancel a newer dialog', () => {
+    const guard = createConfirmDialogGuard();
+    const first = guard.tryBegin();
+    first.release();
+    const second = guard.tryBegin();
+    assert.ok(second);
+
+    first.release();
+    assert.equal(guard.getSnapshot().dialogOpen, true);
+
+    let calls = 0;
+    assert.equal(
+      second.confirm(() => {
+        calls += 1;
+      }),
+      true
+    );
+    assert.equal(calls, 1);
+  });
+
+  it('old session confirm cannot confirm a newer dialog', () => {
+    const guard = createConfirmDialogGuard();
+    const first = guard.tryBegin();
+    first.release();
+    const second = guard.tryBegin();
+
+    let calls = 0;
+    assert.equal(
+      first.confirm(() => {
+        calls += 1;
+      }),
+      false
+    );
+    assert.equal(calls, 0);
+    assert.equal(guard.getSnapshot().confirmed, false);
+
+    assert.equal(
+      second.confirm(() => {
+        calls += 1;
+      }),
+      true
+    );
+    assert.equal(calls, 1);
   });
 
   it('resetForRetry allows another dialog after failed persistence', () => {
     const guard = createConfirmDialogGuard();
-    guard.tryBegin();
-    guard.confirmOnce(() => {});
+    const session = guard.tryBegin();
+    session.confirm(() => {});
     guard.resetForRetry();
-    assert.deepEqual(guard.getSnapshot(), { dialogOpen: false, confirmed: false });
-    assert.equal(guard.tryBegin(), true);
+    assert.equal(guard.getSnapshot().dialogOpen, false);
+    assert.equal(guard.getSnapshot().confirmed, false);
+    assert.ok(guard.tryBegin());
   });
 
   it('callback exception still marks confirmed; resetForRetry recovers', () => {
     const guard = createConfirmDialogGuard();
-    guard.tryBegin();
+    const session = guard.tryBegin();
     assert.throws(() => {
-      guard.confirmOnce(() => {
+      session.confirm(() => {
         throw new Error('callback boom');
       });
     }, /callback boom/);
-    assert.deepEqual(guard.getSnapshot(), { dialogOpen: true, confirmed: true });
+    assert.equal(guard.getSnapshot().confirmed, true);
     guard.resetForRetry();
-    assert.equal(guard.tryBegin(), true);
+    assert.ok(guard.tryBegin());
+  });
+
+  it('cancelled confirmation never runs persistence callback', () => {
+    const guard = createConfirmDialogGuard();
+    const session = guard.tryBegin();
+    session.release();
+    let deleted = false;
+    session.confirm(() => {
+      deleted = true;
+    });
+    assert.equal(deleted, false);
   });
 });
 
 describe('createLogoutDialogGuard (pure JS; not native navigation)', () => {
   it('accepts first begin, rejects duplicate, cancel releases', () => {
     const guard = createLogoutDialogGuard();
-    assert.equal(guard.tryBegin(), true);
-    assert.equal(guard.tryBegin(), false);
-    guard.releaseIfPending();
-    assert.equal(guard.tryBegin(), true);
+    const session = guard.tryBegin();
+    assert.ok(session);
+    assert.equal(guard.tryBegin(), null);
+    session.release();
+    assert.ok(guard.tryBegin());
   });
 
-  it('confirmOnce runs once; successful logout cannot repeat', () => {
+  it('confirm runs once; successful logout cannot repeat', () => {
     const guard = createLogoutDialogGuard();
-    guard.tryBegin();
+    const session = guard.tryBegin();
     let calls = 0;
     assert.equal(
-      guard.confirmOnce(() => {
+      session.confirm(() => {
         calls += 1;
       }),
       true
     );
     assert.equal(
-      guard.confirmOnce(() => {
+      session.confirm(() => {
         calls += 1;
       }),
       false
     );
     assert.equal(calls, 1);
-    assert.deepEqual(guard.getSnapshot(), { dialogOpen: true, logoutDone: true });
-    assert.equal(guard.tryBegin(), false);
-    guard.releaseIfPending();
-    assert.equal(guard.tryBegin(), false);
+    assert.equal(guard.getSnapshot().logoutDone, true);
+    assert.equal(guard.tryBegin(), null);
+    session.release();
+    assert.equal(guard.tryBegin(), null);
+  });
+
+  it('cancelled logout session cannot confirm later', () => {
+    const guard = createLogoutDialogGuard();
+    const session = guard.tryBegin();
+    session.release();
+    let calls = 0;
+    assert.equal(
+      session.confirm(() => {
+        calls += 1;
+      }),
+      false
+    );
+    assert.equal(calls, 0);
+  });
+
+  it('old logout release cannot cancel a newer dialog', () => {
+    const guard = createLogoutDialogGuard();
+    const first = guard.tryBegin();
+    first.release();
+    const second = guard.tryBegin();
+    first.release();
+    assert.equal(guard.getSnapshot().dialogOpen, true);
+    let calls = 0;
+    assert.equal(
+      second.confirm(() => {
+        calls += 1;
+      }),
+      true
+    );
+    assert.equal(calls, 1);
   });
 });
 

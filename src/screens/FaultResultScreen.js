@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Image,
   Pressable,
@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { usePreventRemove } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 
 import demoDevices from '../data/demoDevices';
@@ -32,6 +33,8 @@ export default function FaultResultScreen({ navigation, route }) {
     route.params;
   const db = useSQLiteContext();
   const saveLockRef = useRef(false);
+  const pickerLockRef = useRef(false);
+  const exitRequestedRef = useRef(false);
 
   const device = demoDevices.find((item) => item.id === deviceId);
   const faultType = getFaultTypeById(faultTypeId);
@@ -43,7 +46,28 @@ export default function FaultResultScreen({ navigation, route }) {
   const [showPhotoActions, setShowPhotoActions] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [pickerBusy, setPickerBusy] = useState(false);
+  const [leaveAllowed, setLeaveAllowed] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  const preventLeave = !leaveAllowed && saving;
+  const photoActionsLocked = saving || saved || pickerBusy;
+
+  useEffect(() => {
+    if (!leaveAllowed || !exitRequestedRef.current) {
+      return;
+    }
+
+    exitRequestedRef.current = false;
+    navigation.popTo('DeviceDetail', { deviceId });
+  }, [leaveAllowed, navigation, deviceId]);
+
+  usePreventRemove(preventLeave, () => {});
+
+  const requestReturnToDeviceDetail = useCallback(() => {
+    exitRequestedRef.current = true;
+    setLeaveAllowed(true);
+  }, []);
 
   if (!device || !faultType || !result) {
     return (
@@ -54,48 +78,102 @@ export default function FaultResultScreen({ navigation, route }) {
   }
 
   async function takePhoto() {
-    setErrorMessage('');
-
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-
-    if (!permission.granted) {
-      warningHaptic();
-      setErrorMessage('Fotoğraf çekmek için kamera izni gerekli.');
+    if (saving || saved || pickerLockRef.current || saveLockRef.current) {
       return;
     }
 
-    const resultPicker = await ImagePicker.launchCameraAsync({
-      mediaTypes: ['images'],
-      quality: 0.8,
-    });
+    pickerLockRef.current = true;
+    setPickerBusy(true);
+    setErrorMessage('');
 
-    if (!resultPicker.canceled && resultPicker.assets?.[0]?.uri) {
-      setPhotoUri(resultPicker.assets[0].uri);
-      setShowPhotoActions(false);
+    try {
+      const permission = await ImagePicker.requestCameraPermissionsAsync();
+
+      if (!permission.granted) {
+        warningHaptic();
+        setErrorMessage('Fotoğraf çekmek için kamera izni gerekli.');
+        return;
+      }
+
+      const resultPicker = await ImagePicker.launchCameraAsync({
+        mediaTypes: ['images'],
+        quality: 0.8,
+      });
+
+      if (
+        !saving &&
+        !saved &&
+        !saveLockRef.current &&
+        !resultPicker.canceled &&
+        resultPicker.assets?.[0]?.uri
+      ) {
+        setPhotoUri(resultPicker.assets[0].uri);
+        setShowPhotoActions(false);
+      }
+    } catch (error) {
+      warningHaptic();
+      setErrorMessage(
+        'Kamera açılırken bir hata oluştu. Lütfen tekrar deneyin.'
+      );
+    } finally {
+      pickerLockRef.current = false;
+      setPickerBusy(false);
     }
   }
 
   async function pickFromGallery() {
+    if (saving || saved || pickerLockRef.current || saveLockRef.current) {
+      return;
+    }
+
+    pickerLockRef.current = true;
+    setPickerBusy(true);
     setErrorMessage('');
 
-    const resultPicker = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.8,
-    });
+    try {
+      const resultPicker = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.8,
+      });
 
-    if (!resultPicker.canceled && resultPicker.assets?.[0]?.uri) {
-      setPhotoUri(resultPicker.assets[0].uri);
-      setShowPhotoActions(false);
+      if (
+        !saving &&
+        !saved &&
+        !saveLockRef.current &&
+        !resultPicker.canceled &&
+        resultPicker.assets?.[0]?.uri
+      ) {
+        setPhotoUri(resultPicker.assets[0].uri);
+        setShowPhotoActions(false);
+      }
+    } catch (error) {
+      warningHaptic();
+      setErrorMessage(
+        'Galeri açılırken bir hata oluştu. Lütfen tekrar deneyin.'
+      );
+    } finally {
+      pickerLockRef.current = false;
+      setPickerBusy(false);
     }
   }
 
   function removePhoto() {
+    if (saving || saved || pickerLockRef.current || saveLockRef.current) {
+      return;
+    }
+
     setPhotoUri(null);
     setShowPhotoActions(false);
   }
 
   async function handleComplete() {
-    if (!status || saving || saved || saveLockRef.current) {
+    if (
+      !status ||
+      saving ||
+      saved ||
+      saveLockRef.current ||
+      pickerLockRef.current
+    ) {
       return;
     }
 
@@ -142,7 +220,7 @@ export default function FaultResultScreen({ navigation, route }) {
       createdPhotoUri = null;
       setSaved(true);
       successHaptic();
-      navigation.navigate('DeviceDetail', { deviceId });
+      requestReturnToDeviceDetail();
     } catch (error) {
       if (createdPhotoUri) {
         deletePersistedFaultPhoto(createdPhotoUri);
@@ -191,8 +269,8 @@ export default function FaultResultScreen({ navigation, route }) {
       {!photoUri ? (
         <Pressable
           style={styles.secondaryButton}
-          onPress={() => !saving && !saved && setShowPhotoActions(true)}
-          disabled={saving || saved}
+          onPress={() => !photoActionsLocked && setShowPhotoActions(true)}
+          disabled={photoActionsLocked}
         >
           <Text style={styles.secondaryButtonText}>Fotoğraf Ekle</Text>
         </Pressable>
@@ -202,15 +280,15 @@ export default function FaultResultScreen({ navigation, route }) {
           <View style={styles.photoActionsRow}>
             <Pressable
               style={styles.secondaryButton}
-              onPress={() => !saving && !saved && setShowPhotoActions(true)}
-              disabled={saving || saved}
+              onPress={() => !photoActionsLocked && setShowPhotoActions(true)}
+              disabled={photoActionsLocked}
             >
               <Text style={styles.secondaryButtonText}>Değiştir</Text>
             </Pressable>
             <Pressable
               style={styles.dangerButton}
-              onPress={() => !saving && !saved && removePhoto()}
-              disabled={saving || saved}
+              onPress={() => !photoActionsLocked && removePhoto()}
+              disabled={photoActionsLocked}
             >
               <Text style={styles.dangerButtonText}>Kaldır</Text>
             </Pressable>
@@ -218,7 +296,7 @@ export default function FaultResultScreen({ navigation, route }) {
         </View>
       )}
 
-      {showPhotoActions && !saving && !saved ? (
+      {showPhotoActions && !photoActionsLocked ? (
         <View style={styles.photoChoiceBox}>
           <Pressable
             style={({ pressed }) => [
@@ -226,6 +304,7 @@ export default function FaultResultScreen({ navigation, route }) {
               pressed ? styles.primaryButtonPressed : null,
             ]}
             onPress={takePhoto}
+            disabled={photoActionsLocked}
           >
             <Text style={styles.primaryButtonText}>Fotoğraf Çek</Text>
           </Pressable>
@@ -236,6 +315,7 @@ export default function FaultResultScreen({ navigation, route }) {
               pressed ? styles.primaryButtonPressed : null,
             ]}
             onPress={pickFromGallery}
+            disabled={photoActionsLocked}
           >
             <Text style={styles.primaryButtonText}>Galeriden Seç</Text>
           </Pressable>
@@ -245,6 +325,7 @@ export default function FaultResultScreen({ navigation, route }) {
               pressed ? styles.secondaryButtonPressed : null,
             ]}
             onPress={() => setShowPhotoActions(false)}
+            disabled={photoActionsLocked}
           >
             <Text style={styles.secondaryButtonText}>Vazgeç</Text>
           </Pressable>
@@ -319,11 +400,13 @@ export default function FaultResultScreen({ navigation, route }) {
         <Pressable
           style={({ pressed }) => [
             styles.primaryButton,
-            (saving || saved) && styles.primaryButtonDisabled,
-            pressed && !saving && !saved ? styles.primaryButtonPressed : null,
+            (saving || saved || pickerBusy) && styles.primaryButtonDisabled,
+            pressed && !saving && !saved && !pickerBusy
+              ? styles.primaryButtonPressed
+              : null,
           ]}
           onPress={handleComplete}
-          disabled={saving || saved}
+          disabled={saving || saved || pickerBusy}
         >
           <Text style={styles.primaryButtonText}>
             {saved ? 'Kaydedildi' : saving ? 'Kaydediliyor...' : 'Tamamla'}

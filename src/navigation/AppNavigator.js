@@ -61,8 +61,9 @@ function AppStack({ onLogout }) {
 
   function requestLogout() {
     const guard = logoutGuardRef.current;
+    const session = guard.tryBegin();
 
-    if (!guard.tryBegin()) {
+    if (!session) {
       return;
     }
 
@@ -75,26 +76,26 @@ function AppStack({ onLogout }) {
             text: 'Vazgeç',
             style: 'cancel',
             onPress: () => {
-              guard.releaseIfPending();
+              session.release();
             },
           },
           {
             text: 'Çıkış Yap',
             style: 'destructive',
             onPress: () => {
-              guard.confirmOnce(onLogout);
+              session.confirm(onLogout);
             },
           },
         ],
         {
           cancelable: true,
           onDismiss: () => {
-            guard.releaseIfPending();
+            session.release();
           },
         }
       );
     } catch (error) {
-      guard.releaseIfPending();
+      session.release();
     }
   }
 

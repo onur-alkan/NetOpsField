@@ -27,6 +27,7 @@ import {
   spacing,
   typography,
 } from '../theme/theme';
+import { createConfirmDialogGuard } from '../utils/confirmDialogGuard';
 import { successHaptic, warningHaptic } from '../utils/haptics';
 
 function normalizeNote(value) {
@@ -37,8 +38,12 @@ export default function FaultEditScreen({ navigation, route }) {
   const { faultId } = route.params;
   const db = useSQLiteContext();
   const saveLockRef = useRef(false);
-  const confirmOpenRef = useRef(false);
+  const discardGuardRef = useRef(null);
   const exitRequestedRef = useRef(false);
+
+  if (discardGuardRef.current === null) {
+    discardGuardRef.current = createConfirmDialogGuard();
+  }
 
   const [fault, setFault] = useState(null);
   const [note, setNote] = useState('');
@@ -114,11 +119,11 @@ export default function FaultEditScreen({ navigation, route }) {
       return;
     }
 
-    if (confirmOpenRef.current) {
+    const session = discardGuardRef.current.tryBegin();
+
+    if (!session) {
       return;
     }
-
-    confirmOpenRef.current = true;
 
     try {
       Alert.alert(
@@ -129,27 +134,28 @@ export default function FaultEditScreen({ navigation, route }) {
             text: 'Vazgeç',
             style: 'cancel',
             onPress: () => {
-              confirmOpenRef.current = false;
+              session.release();
             },
           },
           {
             text: 'Çık',
             style: 'destructive',
             onPress: () => {
-              confirmOpenRef.current = false;
-              navigation.dispatch(data.action);
+              session.confirm(() => {
+                navigation.dispatch(data.action);
+              });
             },
           },
         ],
         {
           cancelable: true,
           onDismiss: () => {
-            confirmOpenRef.current = false;
+            session.release();
           },
         }
       );
     } catch (error) {
-      confirmOpenRef.current = false;
+      session.release();
     }
   });
 
