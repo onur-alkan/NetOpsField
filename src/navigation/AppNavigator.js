@@ -11,6 +11,7 @@ import DeviceDetailScreen from '../screens/DeviceDetailScreen';
 import DeviceTimelineScreen from '../screens/DeviceTimelineScreen';
 import DevicesScreen from '../screens/DevicesScreen';
 import FaultDetailScreen from '../screens/FaultDetailScreen';
+import FaultEditScreen from '../screens/FaultEditScreen';
 import FaultResultScreen from '../screens/FaultResultScreen';
 import FaultsScreen from '../screens/FaultsScreen';
 import LoginScreen from '../screens/LoginScreen';
@@ -141,6 +142,11 @@ function AppStack({ onLogout }) {
         name="FaultDetail"
         component={FaultDetailScreen}
         options={{ title: 'Arıza Detayı' }}
+      />
+      <Stack.Screen
+        name="FaultEdit"
+        component={FaultEditScreen}
+        options={{ title: 'Arıza Kaydını Düzenle' }}
       />
       <Stack.Screen
         name="QRScan"

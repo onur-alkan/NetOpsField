@@ -123,3 +123,57 @@ export async function getFaultAnswers(db, faultId) {
     [faultId]
   );
 }
+
+function normalizeFaultId(faultId) {
+  const id = typeof faultId === 'number' ? faultId : Number(faultId);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return null;
+  }
+
+  return id;
+}
+
+/**
+ * Updates only the intervention note for an existing fault.
+ * Status and diagnostic fields remain unchanged.
+ */
+export async function updateFaultInterventionNote(db, faultId, interventionNote) {
+  const id = normalizeFaultId(faultId);
+
+  if (id === null) {
+    return { ok: false, reason: 'invalid_id' };
+  }
+
+  if (typeof interventionNote !== 'string') {
+    return { ok: false, reason: 'invalid_note' };
+  }
+
+  const normalizedNote = interventionNote.trim();
+
+  const existing = await getFaultById(db, id);
+
+  if (!existing) {
+    return { ok: false, reason: 'not_found' };
+  }
+
+  const result = await db.runAsync(
+    `UPDATE faults
+     SET intervention_note = ?
+     WHERE id = ?`,
+    [normalizedNote, id]
+  );
+
+  const changes = Number(result?.changes || 0);
+
+  if (changes < 1) {
+    return { ok: false, reason: 'not_found' };
+  }
+
+  return {
+    ok: true,
+    reason: 'updated',
+    changes,
+    interventionNote: normalizedNote,
+  };
+}

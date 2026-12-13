@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -9,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 
 import AppCard from '../components/AppCard';
@@ -46,7 +47,7 @@ function statusLabel(status) {
   return status === 'resolved' ? 'Çözüldü' : 'Açık';
 }
 
-export default function FaultDetailScreen({ route }) {
+export default function FaultDetailScreen({ navigation, route }) {
   const { faultId } = route.params;
   const db = useSQLiteContext();
 
@@ -57,50 +58,52 @@ export default function FaultDetailScreen({ route }) {
   const [errorMessage, setErrorMessage] = useState('');
   const [exporting, setExporting] = useState(false);
 
-  useEffect(() => {
-    let active = true;
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
 
-    async function loadDetail() {
-      setLoading(true);
-      setErrorMessage('');
+      async function loadDetail() {
+        setLoading(true);
+        setErrorMessage('');
 
-      try {
-        const faultRow = await getFaultById(db, faultId);
-        const answerRows = await getFaultAnswers(db, faultId);
-        const photoRows = await getPhotosByFault(db, faultId);
+        try {
+          const faultRow = await getFaultById(db, faultId);
+          const answerRows = await getFaultAnswers(db, faultId);
+          const photoRows = await getPhotosByFault(db, faultId);
 
-        if (!active) {
-          return;
-        }
+          if (!active) {
+            return;
+          }
 
-        if (!faultRow) {
-          setErrorMessage('Arıza kaydı bulunamadı.');
-          setFault(null);
-          setAnswers([]);
-          setPhoto(null);
-          return;
-        }
+          if (!faultRow) {
+            setErrorMessage('Arıza kaydı bulunamadı.');
+            setFault(null);
+            setAnswers([]);
+            setPhoto(null);
+            return;
+          }
 
-        setFault(faultRow);
-        setAnswers(answerRows);
-        setPhoto(photoRows.length > 0 ? photoRows[0] : null);
-      } catch (error) {
-        if (active) {
-          setErrorMessage('Arıza detayı yüklenirken bir hata oluştu.');
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
+          setFault(faultRow);
+          setAnswers(answerRows);
+          setPhoto(photoRows.length > 0 ? photoRows[0] : null);
+        } catch (error) {
+          if (active) {
+            setErrorMessage('Arıza detayı yüklenirken bir hata oluştu.');
+          }
+        } finally {
+          if (active) {
+            setLoading(false);
+          }
         }
       }
-    }
 
-    loadDetail();
+      loadDetail();
 
-    return () => {
-      active = false;
-    };
-  }, [db, faultId]);
+      return () => {
+        active = false;
+      };
+    }, [db, faultId])
+  );
 
   if (loading) {
     return (
@@ -128,17 +131,41 @@ export default function FaultDetailScreen({ route }) {
       : 'Not girilmedi.';
 
   async function handleExportPdf() {
-    if (exporting) {
+    if (exporting || loading) {
       return;
     }
 
     setExporting(true);
 
     try {
+      const [faultRow, answerRows] = await Promise.all([
+        getFaultById(db, faultId),
+        getFaultAnswers(db, faultId),
+      ]);
+
+      if (!faultRow) {
+        warningHaptic();
+        Alert.alert(
+          'Rapor oluşturulamadı',
+          'Arıza kaydı bulunamadı. PDF için güncel veri yüklenemedi.'
+        );
+        return;
+      }
+
+      const reportDevice = demoDevices.find(
+        (item) => item.id === faultRow.device_id
+      );
+      const reportDeviceName = reportDevice
+        ? reportDevice.name
+        : faultRow.device_id;
+
       await generateFaultReport({
-        device: device || { id: fault.device_id, name: deviceName },
-        fault,
-        answers,
+        device: reportDevice || {
+          id: faultRow.device_id,
+          name: reportDeviceName,
+        },
+        fault: faultRow,
+        answers: answerRows,
       });
     } catch (error) {
       warningHaptic();
@@ -185,6 +212,18 @@ export default function FaultDetailScreen({ route }) {
 
       <Text style={styles.sectionTitle}>Yapılan müdahale / not</Text>
       <Text style={styles.bodyText}>{noteText}</Text>
+
+      <Pressable
+        style={({ pressed }) => [
+          styles.editButton,
+          pressed ? styles.editButtonPressed : null,
+        ]}
+        onPress={() => navigation.navigate('FaultEdit', { faultId })}
+        accessibilityRole="button"
+        accessibilityLabel="Arıza kaydını düzenle"
+      >
+        <Text style={styles.editButtonText}>Notu Düzenle</Text>
+      </Pressable>
 
       {photo?.uri ? (
         <>
@@ -314,6 +353,23 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.primary,
     fontWeight: '600',
+  },
+  editButton: {
+    marginBottom: spacing.lg,
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    minHeight: 48,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  editButtonPressed: {
+    backgroundColor: colors.primaryDark,
+    opacity: pressableOpacity.pressed,
+  },
+  editButtonText: {
+    ...typography.button,
+    fontSize: 15,
   },
   reportButton: {
     marginTop: spacing.xl,
