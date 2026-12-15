@@ -3,7 +3,10 @@ export const colors = {
   surface: '#FFFFFF',
   textPrimary: '#0F172A',
   textSecondary: '#64748B',
+  // Lighter muted meta text (~2.9:1 on white). Not for placeholders.
   textMuted: '#94A3B8',
+  // Placeholder on white/surface backgrounds (~4.6:1) — prefer over textMuted.
+  placeholder: '#64748B',
   primary: '#2563EB',
   primaryDark: '#1D4ED8',
   accent: '#0891B2',
@@ -13,6 +16,12 @@ export const colors = {
   border: '#E2E8F0',
   borderSubtle: '#F1F5F9',
   overlay: 'rgba(15, 23, 42, 0.04)',
+  // Soft status fills shared by chips and pressed states.
+  softPrimary: '#DBEAFE',
+  softDanger: '#FEE2E2',
+  softSuccess: '#DCFCE7',
+  softWarning: '#FEF3C7',
+  softAccent: '#CFFAFE',
 };
 
 export const spacing = {

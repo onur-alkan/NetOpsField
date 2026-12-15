@@ -559,9 +559,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary,
+    ...typography.cardTitle,
     marginBottom: spacing.sm,
     marginTop: spacing.sm,
   },
@@ -623,7 +621,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   reportButtonPressed: {
-    backgroundColor: '#DBEAFE',
+    backgroundColor: colors.softPrimary,
     opacity: pressableOpacity.pressed,
   },
   reportButtonDisabled: {
@@ -646,7 +644,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   deleteButtonPressed: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.softDanger,
     opacity: pressableOpacity.pressed,
   },
   deleteButtonDisabled: {

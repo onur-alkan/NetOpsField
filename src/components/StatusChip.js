@@ -4,23 +4,23 @@ import { colors, radius, spacing } from '../theme/theme';
 
 const VARIANTS = {
   success: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: colors.softSuccess,
     textColor: colors.success,
   },
   danger: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.softDanger,
     textColor: colors.danger,
   },
   warning: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.softWarning,
     textColor: colors.warning,
   },
   primary: {
-    backgroundColor: '#DBEAFE',
+    backgroundColor: colors.softPrimary,
     textColor: colors.primary,
   },
   accent: {
-    backgroundColor: '#CFFAFE',
+    backgroundColor: colors.softAccent,
     textColor: colors.accent,
   },
   neutral: {

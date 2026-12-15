@@ -258,7 +258,7 @@ export default function FaultResultScreen({ navigation, route }) {
         numberOfLines={4}
         textAlignVertical="top"
         placeholder="Kısa not yazın..."
-        placeholderTextColor="#8a97a6"
+        placeholderTextColor={colors.placeholder}
         value={note}
         onChangeText={setNote}
         editable={!saving && !saved}
@@ -466,9 +466,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary,
+    ...typography.cardTitle,
     marginBottom: spacing.sm,
     marginTop: spacing.sm,
   },
@@ -516,14 +514,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    minHeight: 44,
+    minHeight: 48,
     paddingVertical: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   statusButtonSelected: {
     borderColor: colors.primary,
-    backgroundColor: '#DBEAFE',
+    backgroundColor: colors.softPrimary,
   },
   statusButtonPressed: {
     opacity: pressableOpacity.pressed,
@@ -570,7 +568,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: colors.primary,
     borderRadius: radius.md,
-    minHeight: 44,
+    minHeight: 48,
     paddingVertical: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
@@ -595,7 +593,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    minHeight: 44,
+    minHeight: 48,
     paddingVertical: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -614,8 +612,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: '#FECACA',
-    minHeight: 44,
+    borderColor: colors.softDanger,
+    minHeight: 48,
     paddingVertical: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',

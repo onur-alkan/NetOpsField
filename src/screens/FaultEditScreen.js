@@ -279,7 +279,7 @@ export default function FaultEditScreen({ navigation, route }) {
           numberOfLines={5}
           textAlignVertical="top"
           placeholder="Kısa not yazın..."
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={colors.placeholder}
           value={note}
           onChangeText={setNote}
           editable={!saving && !saved}
@@ -393,9 +393,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary,
+    ...typography.cardTitle,
     marginBottom: spacing.sm,
   },
   input: {

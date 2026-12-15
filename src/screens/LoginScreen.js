@@ -11,11 +11,7 @@ import {
   View,
 } from 'react-native';
 
-import {
-  DEMO_PASSWORD,
-  DEMO_USERNAME,
-  validateDemoCredentials,
-} from '../config/demoAuth';
+import { validateDemoCredentials } from '../config/demoAuth';
 import {
   colors,
   pressableOpacity,
@@ -105,9 +101,6 @@ export default function LoginScreen({ onLoginSuccess }) {
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Giriş</Text>
-          <Text style={styles.cardHint}>
-            Üretim düzeyinde güvenlik sağlamaz.
-          </Text>
 
           <Text style={styles.label}>Kullanıcı adı</Text>
           <TextInput
@@ -115,7 +108,7 @@ export default function LoginScreen({ onLoginSuccess }) {
             value={username}
             onChangeText={handleUsernameChange}
             placeholder="Kullanıcı adı"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={colors.placeholder}
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="username"
@@ -135,7 +128,7 @@ export default function LoginScreen({ onLoginSuccess }) {
               value={password}
               onChangeText={handlePasswordChange}
               placeholder="Şifre"
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={colors.placeholder}
               secureTextEntry={!showPassword}
               autoCapitalize="none"
               autoCorrect={false}
@@ -192,19 +185,6 @@ export default function LoginScreen({ onLoginSuccess }) {
             </Text>
           </Pressable>
         </View>
-
-        <View
-          style={styles.demoCard}
-          accessibilityRole="summary"
-          accessibilityLabel="Eğitim demo hesabı bilgileri"
-        >
-          <Text style={styles.demoTitle}>Eğitim Demo Hesabı</Text>
-          <Text style={styles.demoLine}>Kullanıcı adı: {DEMO_USERNAME}</Text>
-          <Text style={styles.demoLine}>Şifre: {DEMO_PASSWORD}</Text>
-          <Text style={styles.demoNote}>
-            Yerel demo doğrulaması. İnternet bağlantısı gerektirmez.
-          </Text>
-        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -223,7 +203,7 @@ const styles = StyleSheet.create({
   },
   brandBlock: {
     alignItems: 'center',
-    marginBottom: spacing.xxl,
+    marginBottom: spacing.xxxl,
   },
   logo: {
     width: 88,
@@ -250,11 +230,6 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     ...typography.section,
-    marginBottom: spacing.sm,
-  },
-  cardHint: {
-    ...typography.meta,
-    lineHeight: 20,
     marginBottom: spacing.xl,
   },
   label: {
@@ -335,30 +310,5 @@ const styles = StyleSheet.create({
   loginButtonText: {
     ...typography.button,
     fontSize: 16,
-  },
-  demoCard: {
-    marginTop: spacing.xl,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-  },
-  demoTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    marginBottom: spacing.sm,
-  },
-  demoLine: {
-    ...typography.meta,
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-    lineHeight: 20,
-  },
-  demoNote: {
-    ...typography.meta,
-    marginTop: spacing.sm,
-    lineHeight: 20,
   },
 });

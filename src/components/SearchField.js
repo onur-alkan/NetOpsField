@@ -14,7 +14,7 @@ export default function SearchField({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colors.placeholder}
         style={styles.input}
         autoCapitalize="none"
         autoCorrect={false}

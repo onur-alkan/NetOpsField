@@ -201,7 +201,7 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
         numberOfLines={4}
         textAlignVertical="top"
         placeholder="Kısa not yazın..."
-        placeholderTextColor="#8a97a6"
+        placeholderTextColor={colors.placeholder}
         value={notes}
         onChangeText={setNotes}
         editable={!saving && !saved}
@@ -211,7 +211,7 @@ export default function MaintenanceCreateScreen({ navigation, route }) {
       <TextInput
         style={styles.dateInput}
         placeholder="GG.AA.YYYY"
-        placeholderTextColor="#8a97a6"
+        placeholderTextColor={colors.placeholder}
         value={nextDueText}
         onChangeText={setNextDueText}
         editable={!saving && !saved}
@@ -260,9 +260,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary,
+    ...typography.cardTitle,
     marginBottom: spacing.md,
     marginTop: spacing.sm,
   },
@@ -273,14 +271,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    minHeight: 44,
+    minHeight: 48,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
     marginBottom: spacing.md,
   },
   checkRowChecked: {
     borderColor: colors.primary,
-    backgroundColor: '#DBEAFE',
+    backgroundColor: colors.softPrimary,
   },
   checkRowPressed: {
     opacity: pressableOpacity.pressed,
@@ -331,7 +329,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: colors.primary,
     borderRadius: radius.md,
-    minHeight: 44,
+    minHeight: 48,
     paddingVertical: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',

@@ -411,7 +411,7 @@ const styles = StyleSheet.create({
   qrCta: {
     backgroundColor: colors.primary,
     borderRadius: radius.md,
-    minHeight: 44,
+    minHeight: 48,
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.lg,
     marginBottom: spacing.xl,
@@ -427,13 +427,12 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   qrCtaSubtitle: {
-    color: '#DBEAFE',
+    color: colors.softPrimary,
     fontSize: 13,
     lineHeight: 18,
   },
   sectionTitle: {
     ...typography.section,
-    fontSize: 17,
     marginBottom: spacing.md,
     marginTop: spacing.sm,
   },
@@ -448,7 +447,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    minHeight: 44,
+    minHeight: 48,
     paddingVertical: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',

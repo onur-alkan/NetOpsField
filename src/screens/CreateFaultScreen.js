@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   },
   cardSelected: {
     borderColor: colors.primary,
-    backgroundColor: '#DBEAFE',
+    backgroundColor: colors.softPrimary,
   },
   cardPressed: {
     opacity: pressableOpacity.pressed,
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xxxl,
     backgroundColor: colors.primary,
     borderRadius: radius.md,
-    minHeight: 44,
+    minHeight: 48,
     paddingVertical: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
