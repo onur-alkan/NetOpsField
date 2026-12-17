@@ -102,6 +102,8 @@ function buildReportShell({ title, subtitle, bodyHtml, generatedAt }) {
       padding: 14px 16px;
       margin-bottom: 14px;
       background: #F8FAFC;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     h2 {
       margin: 0 0 10px 0;
@@ -166,11 +168,15 @@ function buildReportShell({ title, subtitle, bodyHtml, generatedAt }) {
       font-weight: 700;
     }
     .footer {
-      margin-top: 22px;
-      padding-top: 12px;
+      margin-top: 12px;
+      padding-top: 10px;
       border-top: 1px solid #E2E8F0;
       color: #64748B;
       font-size: 11px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      page-break-before: avoid;
+      break-before: avoid;
     }
   </style>
 </head>
