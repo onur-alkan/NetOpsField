@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { validateDemoCredentials } from '../config/demoAuth';
 import {
@@ -30,6 +31,11 @@ export default function LoginScreen({ onLoginSuccess }) {
   const [submitting, setSubmitting] = useState(false);
   const loginLockRef = useRef(false);
   const passwordRef = useRef(null);
+  const insets = useSafeAreaInsets();
+  // Native-stack headers already inset App screens; Login is headerless.
+  // Apply Dynamic Island / home-indicator insets on iOS only to avoid Android drift.
+  const iosInsetTop = Platform.OS === 'ios' ? insets.top : 0;
+  const iosInsetBottom = Platform.OS === 'ios' ? insets.bottom : 0;
 
   function handleUsernameChange(nextUsername) {
     setUsername(nextUsername);
@@ -83,7 +89,13 @@ export default function LoginScreen({ onLoginSuccess }) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: spacing.xxxl + iosInsetTop,
+            paddingBottom: spacing.xxxl + iosInsetBottom,
+          },
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -199,7 +211,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     paddingHorizontal: spacing.xxl,
-    paddingVertical: spacing.xxxl,
   },
   brandBlock: {
     alignItems: 'center',

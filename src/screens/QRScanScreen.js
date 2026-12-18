@@ -1,7 +1,8 @@
-import { useCallback, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import demoDevices from '../data/demoDevices';
 import { colors, pressableOpacity, radius, spacing, typography } from '../theme/theme';
@@ -10,23 +11,56 @@ import {
   successHaptic,
   warningHaptic,
 } from '../utils/haptics';
+import {
+  canHandleQrScan,
+  shouldMountQrCamera,
+} from '../utils/qrCameraLifecycle';
 
 export default function QRScanScreen({ navigation }) {
+  const isFocused = useIsFocused();
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [appState, setAppState] = useState(AppState.currentState);
   const scanLockRef = useRef(false);
+  const isFocusedRef = useRef(isFocused);
+  const appStateRef = useRef(appState);
+  const insets = useSafeAreaInsets();
+  const iosInsetTop = Platform.OS === 'ios' ? insets.top : 0;
+  const iosInsetBottom = Platform.OS === 'ios' ? insets.bottom : 0;
+
+  isFocusedRef.current = isFocused;
+  appStateRef.current = appState;
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', setAppState);
+    return () => {
+      subscription.remove();
+    };
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
       scanLockRef.current = false;
       setScanned(false);
       setNotFound(false);
+
+      return () => {
+        // Drop in-flight barcode callbacks while the screen is blurred.
+        scanLockRef.current = true;
+      };
     }, [])
   );
 
   function handleBarcodeScanned({ data }) {
-    if (scanLockRef.current || scanned) {
+    if (
+      !canHandleQrScan({
+        isFocused: isFocusedRef.current,
+        appState: appStateRef.current,
+        scanLocked: scanLockRef.current,
+        scanned,
+      })
+    ) {
       return;
     }
 
@@ -48,14 +82,26 @@ export default function QRScanScreen({ navigation }) {
   }
 
   function handleScanAgain() {
+    if (!isFocusedRef.current) {
+      return;
+    }
+
     scanLockRef.current = false;
     setScanned(false);
     setNotFound(false);
   }
 
+  const centeredStyle = [
+    styles.centered,
+    {
+      paddingTop: spacing.xxl + iosInsetTop,
+      paddingBottom: spacing.xxl + iosInsetBottom,
+    },
+  ];
+
   if (!permission) {
     return (
-      <View style={styles.centered}>
+      <View style={centeredStyle}>
         <Text style={styles.bodyText}>Kamera izni kontrol ediliyor...</Text>
       </View>
     );
@@ -64,7 +110,7 @@ export default function QRScanScreen({ navigation }) {
   if (!permission.granted) {
     if (permission.canAskAgain === false) {
       return (
-        <View style={styles.centered}>
+        <View style={centeredStyle}>
           <Text style={styles.title}>Kamera İzni Reddedildi</Text>
           <Text style={styles.bodyText}>
             QR tarama için kamera izni gerekli. İzin reddedildiği için tarama
@@ -75,7 +121,7 @@ export default function QRScanScreen({ navigation }) {
     }
 
     return (
-      <View style={styles.centered}>
+      <View style={centeredStyle}>
         <Text style={styles.title}>QR Tara</Text>
         <Text style={styles.bodyText}>
           Cihazları QR kod ile tanımak için kamera iznine ihtiyaç vardır.
@@ -93,16 +139,27 @@ export default function QRScanScreen({ navigation }) {
     );
   }
 
+  const cameraMounted = shouldMountQrCamera({ isFocused, appState });
+
   return (
     <View style={styles.container}>
-      <CameraView
-        style={styles.camera}
-        facing="back"
-        barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-        onBarcodeScanned={scanned ? undefined : handleBarcodeScanned}
-      />
+      {cameraMounted ? (
+        <CameraView
+          style={styles.camera}
+          facing="back"
+          barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+          onBarcodeScanned={scanned ? undefined : handleBarcodeScanned}
+        />
+      ) : (
+        <View style={styles.camera} />
+      )}
 
-      <View style={styles.overlay}>
+      <View
+        style={[
+          styles.overlay,
+          { top: spacing.xxl + iosInsetTop },
+        ]}
+      >
         <Text style={styles.overlayTitle}>QR Tara</Text>
         <Text style={styles.overlayText}>
           Cihaz QR kodunu kamera görüş alanına getirin.
@@ -110,7 +167,12 @@ export default function QRScanScreen({ navigation }) {
       </View>
 
       {notFound ? (
-        <View style={styles.messageBox}>
+        <View
+          style={[
+            styles.messageBox,
+            { bottom: 40 + iosInsetBottom },
+          ]}
+        >
           <Text style={styles.messageText}>
             Bu QR koduna bağlı bir cihaz bulunamadı.
           </Text>

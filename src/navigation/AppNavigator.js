@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Alert, Pressable, StyleSheet, Text } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import '../services/notificationService';
 
@@ -184,13 +185,15 @@ export default function AppNavigator({
   onLogout,
 }) {
   return (
-    <NavigationContainer>
-      {isAuthenticated ? (
-        <AppStack onLogout={onLogout} />
-      ) : (
-        <LoginStack onLoginSuccess={onLoginSuccess} />
-      )}
-    </NavigationContainer>
+    <SafeAreaProvider>
+      <NavigationContainer>
+        {isAuthenticated ? (
+          <AppStack onLogout={onLogout} />
+        ) : (
+          <LoginStack onLoginSuccess={onLoginSuccess} />
+        )}
+      </NavigationContainer>
+    </SafeAreaProvider>
   );
 }
 

@@ -65,19 +65,23 @@ function buildReportShell({ title, subtitle, bodyHtml, generatedAt }) {
   <meta charset="utf-8" />
   <title>${escapeHtml(title)}</title>
   <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
     body {
       font-family: Arial, Helvetica, sans-serif;
       color: #0F172A;
       background: #ffffff;
       margin: 0;
-      padding: 28px;
+      padding: 16px 20px 14px 20px;
       font-size: 12px;
-      line-height: 1.45;
+      line-height: 1.4;
     }
     .header {
       border-bottom: 3px solid #2563EB;
-      padding-bottom: 14px;
-      margin-bottom: 22px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
     }
     .brand {
       color: #2563EB;
@@ -99,14 +103,18 @@ function buildReportShell({ title, subtitle, bodyHtml, generatedAt }) {
     .section {
       border: 1px solid #E2E8F0;
       border-radius: 8px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
       background: #F8FAFC;
       page-break-inside: avoid;
       break-inside: avoid;
     }
+    .section.allow-break {
+      page-break-inside: auto;
+      break-inside: auto;
+    }
     h2 {
-      margin: 0 0 10px 0;
+      margin: 0 0 6px 0;
       font-size: 14px;
       color: #1D4ED8;
     }
@@ -117,7 +125,7 @@ function buildReportShell({ title, subtitle, bodyHtml, generatedAt }) {
     th, td {
       text-align: left;
       vertical-align: top;
-      padding: 6px 0;
+      padding: 4px 0;
       border-bottom: 1px solid #E2E8F0;
     }
     th {
@@ -135,7 +143,7 @@ function buildReportShell({ title, subtitle, bodyHtml, generatedAt }) {
     }
     .answer {
       border-top: 1px solid #E2E8F0;
-      padding: 8px 0;
+      padding: 5px 0;
     }
     .answer:first-child {
       border-top: none;
@@ -144,7 +152,7 @@ function buildReportShell({ title, subtitle, bodyHtml, generatedAt }) {
     .answer-q {
       color: #0F172A;
       font-weight: 600;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
     .answer-a {
       color: #2563EB;
@@ -154,7 +162,7 @@ function buildReportShell({ title, subtitle, bodyHtml, generatedAt }) {
       display: flex;
       justify-content: space-between;
       border-bottom: 1px solid #E2E8F0;
-      padding: 7px 0;
+      padding: 5px 0;
     }
     .check-row:last-child {
       border-bottom: none;
@@ -168,11 +176,12 @@ function buildReportShell({ title, subtitle, bodyHtml, generatedAt }) {
       font-weight: 700;
     }
     .footer {
-      margin-top: 12px;
-      padding-top: 10px;
+      margin-top: 8px;
+      padding-top: 6px;
       border-top: 1px solid #E2E8F0;
       color: #64748B;
       font-size: 11px;
+      line-height: 1.35;
       page-break-inside: avoid;
       break-inside: avoid;
       page-break-before: avoid;
@@ -224,7 +233,7 @@ export function buildFaultReportHtml({ device, fault, answers }) {
         <tr><th>Tamamlanma</th><td>${escapeHtml(formatDateTime(fault.completed_at))}</td></tr>
       </table>
     </div>
-    <div class="section">
+    <div class="section allow-break">
       <h2>Kontrol Adımları</h2>
       ${answerRows}
     </div>
@@ -291,7 +300,7 @@ export function buildMaintenanceReportHtml({ device, maintenance, checks }) {
         )}</td></tr>
       </table>
     </div>
-    <div class="section">
+    <div class="section allow-break">
       <h2>Kontrol Listesi</h2>
       ${checklistRows}
     </div>
@@ -347,6 +356,13 @@ export async function shareReport({ html, dialogTitle, fileName }) {
     html,
     width: 595,
     height: 842,
+    // iOS print adds default sheet margins on top of CSS padding; keep them modest.
+    margins: {
+      top: 18,
+      right: 18,
+      bottom: 18,
+      left: 18,
+    },
   });
   const shareUri = fileName
     ? await resolveShareablePdfUri(printed.uri, fileName)

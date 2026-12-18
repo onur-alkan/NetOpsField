@@ -1,0 +1,65 @@
+# Based on .gitignore — keep app source, assets and lockfile for EAS upload.
+
+# dependencies (reinstalled on EAS builders)
+node_modules/
+
+# Expo local
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native / generated project trees (EAS prebuilds from app config)
+.kotlin/
+/ios
+/android
+
+# Credentials and secrets
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+.env
+.env.*
+.env*.local
+credentials.json
+
+# Metro / debug
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Local APK / IPA / build artifacts (not source of truth for iOS EAS)
+*.apk
+*.aab
+*.ipa
+*.dex
+*.class
+*.o
+*.so
+
+# Local evidence, backups and agent tooling (never upload)
+Backups/
+**/release-candidate-*/
+**/build-logs-*/
+agent-transcripts/
+agent-tools/
+*.log
+
+# Test temp roots
+NetOpsField-test-temp/
+**/__pycache__/

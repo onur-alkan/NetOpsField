@@ -12,6 +12,7 @@ These tests provide reproducible academic and engineering evidence for:
 - Dashboard KPI and local-date utilities
 - Maintenance reminder lifecycle (reconcile / schedule / compensate) under mocked notifications
 - PDF report HTML layout pagination safeguards (footer orphan prevention)
+- QR camera mount/scan lifecycle (focus, AppState, lock)
 
 They strengthen final verification. They do **not** replace native device acceptance.
 
@@ -32,7 +33,7 @@ No Jest / Vitest / extra npm dependencies.
 From the project root:
 
 ```powershell
-node --import ./tests/helpers/registerResolve.mjs --experimental-test-module-mocks --test tests/auth.guards.test.mjs tests/fault.repository.test.mjs tests/photo.uri.test.mjs tests/dashboard.date.test.mjs tests/maintenance.notifications.test.mjs tests/report.layout.test.mjs
+node --import ./tests/helpers/registerResolve.mjs --experimental-test-module-mocks --test tests/auth.guards.test.mjs tests/fault.repository.test.mjs tests/photo.uri.test.mjs tests/dashboard.date.test.mjs tests/maintenance.notifications.test.mjs tests/report.layout.test.mjs tests/qr.camera.lifecycle.test.mjs
 ```
 
 `--import ./tests/helpers/registerResolve.mjs` is a **test-only** loader that resolves Metro-style extensionless relative imports (`./uriPath`) to `.js` under Node ESM. It does not modify application source.
@@ -49,12 +50,12 @@ $env:NETOPS_TEST_TEMP = 'D:\NetOpsField-test-temp'
 
 On Node.js 24.19.0 with the command above:
 
-- **78** tests passed
-- **319** assertions
+- **82** tests passed
+- **348** assertions
 - **0** failures
 - Exit code `0`
 
-Assertion file totals: auth.guards 61 + fault.repository 89 + photo.uri 50 + dashboard.date 43 + maintenance.notifications 52 + report.layout 24 = 319.
+Assertion file totals: auth.guards 61 + fault.repository 89 + photo.uri 50 + dashboard.date 43 + maintenance.notifications 52 + report.layout 35 + qr.camera.lifecycle 18 = 348.
 
 ## Architecture
 
@@ -71,6 +72,7 @@ Assertion file totals: auth.guards 61 + fault.repository 89 + photo.uri 50 + das
 | `tests/dashboard.date.test.mjs` | Local dates + dashboard KPIs |
 | `tests/maintenance.notifications.test.mjs` | Maintenance reminder lifecycle under mocked Expo Notifications |
 | `tests/report.layout.test.mjs` | PDF HTML footer/section pagination CSS + escaping/content checks |
+| `tests/qr.camera.lifecycle.test.mjs` | QR camera unmount on blur/background and stale scan rejection |
 
 Production business logic is **not** copied into tests.
 

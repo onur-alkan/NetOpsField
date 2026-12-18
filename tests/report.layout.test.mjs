@@ -1,6 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, it, mock } from 'node:test';
 
 import { assert, getAssertionCount } from './helpers/assertCount.mjs';
+
+const projectRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 mock.module('react-native', {
   exports: {
@@ -112,6 +117,9 @@ describe('report HTML layout (pagination safeguards)', () => {
     assert.match(html, /\.section\s*\{[^}]*page-break-inside:\s*avoid/s);
     assert.match(html, /NetOps Field tarafından oluşturuldu\./);
     assert.match(html, /Oluşturulma:/);
+    assert.match(html, /@page\s*\{[^}]*margin:\s*0/s);
+    assert.match(html, /padding:\s*16px 20px 14px 20px/);
+    assert.match(html, /class="section allow-break"/);
     void getAssertionCount;
   });
 
@@ -152,6 +160,8 @@ describe('report HTML layout (pagination safeguards)', () => {
     assert.match(html, /\[X\] Tamamlandı/);
     assert.match(html, /NetOps Field tarafından oluşturuldu\./);
     assert.match(html, /\.footer\s*\{[^}]*break-before:\s*avoid/s);
+    assert.match(html, /class="section allow-break"/);
+    assert.match(html, /padding:\s*16px 20px 14px 20px/);
   });
 
   it('keeps long fault reports multi-section without dropping content', () => {
@@ -168,5 +178,19 @@ describe('report HTML layout (pagination safeguards)', () => {
     assert.match(html, /Uzun müdahale notu/);
     assert.match(html, /NetOps Field tarafından oluşturuldu\./);
     assert.doesNotMatch(html, /page-break-after:\s*always/);
+    assert.match(html, /class="section allow-break"/);
+  });
+
+  it('keeps A4 print size and modest iOS print margins', () => {
+    const source = readFileSync(
+      join(projectRoot, 'src/services/reportService.js'),
+      'utf8'
+    );
+
+    assert.match(source, /width:\s*595/);
+    assert.match(source, /height:\s*842/);
+    assert.match(source, /top:\s*18/);
+    assert.match(source, /bottom:\s*18/);
+    assert.match(source, /NetOpsField_\$\{kindPart\}/);
   });
 });
