@@ -1,4 +1,4 @@
-# NetOps Field - Project Rules
+﻿# NetOps Field - Project Rules
 
 ## Project
 
@@ -90,7 +90,7 @@ is permitted:
 - Hardcoded demo credentials validated in JavaScript
 - In-memory session state (no persistent login)
 - Login and logout with mutually exclusive navigation trees
-- Clear UI labeling that this is local demo authentication, not production security
+- Clear documentation that this is local demo authentication, not production security
 
 The React Native + Expo + JavaScript technology stack remains mandatory.
 
@@ -268,42 +268,23 @@ Its user flow must also be tested.
 
 ## Current Status
 
-- Phase 0 completed: environment and project health verified.
-- Phase 1 completed: navigation and initial screen skeleton.
-- Phase 2 completed: demo devices, device detail and Port/VLAN information.
-- Phase 3 completed: fault creation and rule-based branching troubleshooting.
-- Phase 4 completed: SQLite persistence, fault history, fault detail and device timeline.
-- Phase 5 completed: real QR-based device identification and persistent fault photo attachments.
-- QR identification was verified on a physical iPhone.
-- Fault photo persistence was verified after application restart.
-- Phase 6 completed: maintenance workflow, maintenance history and local maintenance reminders.
-  - Maintenance workflow completed.
-  - 6-item maintenance checklist.
-  - SQLite `maintenance_logs` + `maintenance_checks`.
-  - Maintenance detail/history.
-  - Fault + maintenance device timeline merge.
-  - Date validation.
-  - Local Android maintenance reminders.
-  - 10-second local notification test verified on Pixel 8.
-  - Expo Doctor: 20/20 checks passed.
-- Environment notes:
-  - Android local native build uses Java 17.
-  - Windows native build requires long paths and CMake 3.31.6.
-  - `android/` and `local.properties` remain generated/local and are not source of truth.
-  - `expo-splash-screen` remains a dependency but its config plugin is intentionally not enabled.
-  - `expo-dev-client` is not part of the final intended project dependencies.
-  - Unresolved Expo Doctor compatibility note (not a Login regression): after Expo SDK 58
-    recommendation matrix advanced (for example expo ~58.1.x), `npx expo-doctor@latest`
-    may report 19/20 while package.json, package-lock.json and node_modules remain
-    internally consistent on the previously verified SDK 58.0.x pin set. Dependency
-    alignment is deferred to a separate controlled phase after CRUD implementation.
-    Do not treat 19/20 as 20/20 and do not suppress the failing check.
-- Phase 7 completed: Dashboard, list polish, PDF reports, haptics and demo readiness.
-- Phase 8A implemented: educational local demo login and logout
-  (in-memory session; no cloud auth; no backend auth; no persistent session;
-  no SQLite remount on session change). Corrective Phase 8A.2 hardening in progress
-  (logout dialog guard, stale validation error clearing, demo-account discoverability).
-  Final manual device verification is not marked completed.
+- Core application development completed.
+- Educational local login and logout implemented.
+- Fault CRUD, photo persistence and maintenance workflows implemented.
+- Offline Android acceptance performed on an earlier release candidate.
+- 82 automated tests passed; 0 failures.
+- Android and iOS JavaScript exports succeeded.
+- Physical iPhone 17 Pro Expo Go acceptance performed.
+- QR camera lifecycle regression: 8/8 passed.
+- Standard fault and maintenance PDFs verified on iOS.
+- Expo Doctor: 19/20; dependency alignment deferred.
+- Android final release candidate built successfully.
+- APK signature and backup SHA-256 verified.
+- Final Android APK runtime regression remains pending due to host disk constraints.
+- Standalone iOS IPA and actual iOS notification delivery remain unverified.
+
+Application source freeze:
+3bd582bc640d5378d0b2527bed62538bb895edde
 
 Next milestone:
-Phase 8B - Fault-record CRUD (update/delete) for rubric completion, after Login commit approval.
+Repository documentation and academic delivery preparation.

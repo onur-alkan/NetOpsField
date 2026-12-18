@@ -39,3 +39,27 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Local secrets and signing
+.env
+.env.*
+credentials.json
+*.keystore
+
+# Release artifacts
+*.apk
+*.aab
+*.ipa
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Local backups and logs
+Backups/
+build-logs-*/
+release-candidate-*/
+*.log
