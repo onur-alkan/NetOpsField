@@ -39,17 +39,22 @@ Bu geliştirme yolunda `__DEV__` açıktır. Boş bir veritabanına eğitim ama�
 
 ## Bağımsız Android APK
 
-Android akademik ön sürüm sayfası: [GitHub Releases](https://github.com/onur-alkan/NetOpsField/releases)
+Akademik Android ön sürümü yayımlanmıştır:
 
-Bu sayfa, yayımlanacak APK için beklenen adrestir. APK’nın bu belgeler hazırlanırken zaten yayımlandığı iddia edilmez.
+- Ön sürüm sayfası: [v1.0.0-rc.1](https://github.com/onur-alkan/NetOpsField/releases/tag/v1.0.0-rc.1)
+- Doğrudan APK: [NetOpsField-1.0.0-3bd582b-release.apk](https://github.com/onur-alkan/NetOpsField/releases/download/v1.0.0-rc.1/NetOpsField-1.0.0-3bd582b-release.apk)
 
-Yayımlandığında:
-
-1. Releases sayfasından APK’yı indirin.
+1. APK’yı doğrudan bağlantıdan veya ön sürüm sayfasından indirin.
 2. Boyutun `105014927` bayt, SHA-256 değerinin `673711526729F418C0C2403E5D62629388057CD904DB74F9D3A98A132BB06D26` olduğunu denetleyin.
 3. APK’yı Android cihaza kurun ve uygulamayı doğrudan açın.
 
+APK Android Debug imzalıdır. Akademik gösterim ve cihaz testi içindir; Google Play üretim paketi değildir. Bilinmeyen kaynak kurulumu cihaz ayarlarından ayrıca gerekebilir.
+
+Uygulama kaynağı `3bd582bc640d5378d0b2527bed62538bb895edde` commit’idir. Ön sürüm etiketi `v1.0.0-rc.1`, belge commit’i `b49ea5c33426730684bc0bb7a00922d36bfffdb7` üzerindedir.
+
 Bağımsız APK Metro veya Expo Go gerektirmez. Taze bir Android release APK üç statik demo cihazı (`SW-LAB-01`, `AP-LAB-01`, `RTR-LAB-01`) içerir; başlangıçta arıza veya bakım kaydı yoktur. Demo operasyon kayıtlarının eklenmesi `__DEV__` ile sınırlıdır. Dashboard sayıları bu nedenle README’deki ekran görüntülerinden farklı olabilir.
+
+Nihai Android APK’nın tam cihaz regresyonu tamamlanmamıştır.
 
 ## Eğitim demosu girişi
 
@@ -92,6 +97,6 @@ Ayrıntı: [TESTING.md](TESTING.md) ve [../tests/README.md](../tests/README.md)
 
 - `npm ci` ve test komutu uygulama kaynağını değiştirmez.
 - Operasyon veritabanı ve fotoğraflar depoya eklenmez.
-- Android APK bu depoda tutulmaz; akademik ön sürüm kimliği [RELEASE-NOTES-v1.0.0.md](RELEASE-NOTES-v1.0.0.md) içindedir.
+- Android APK bu depoda tutulmaz; yayımlanan akademik ön sürüm kimliği [RELEASE-NOTES-v1.0.0.md](RELEASE-NOTES-v1.0.0.md) içindedir.
 - Taze Android release APK üç statik demo cihazı gösterir; arıza ve bakım kayıtları başlangıçta yoktur.
 - iOS için bu belgeler Expo Go kabulünü anlatır. Bağımsız IPA kurulumu doğrulanmış sayılmaz.

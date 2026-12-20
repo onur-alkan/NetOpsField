@@ -18,10 +18,13 @@ NetOps Field, saha teknisyenlerinin laboratuvar ağ cihazlarını QR kod ile tan
 - **Ders:** Mobil Uygulama Geliştirme
 - **Sürüm:** 1.0.0
 - **Uygulama kaynağı:** `3bd582bc640d5378d0b2527bed62538bb895edde`
+- **Yayımlanan ön sürüm etiketi:** `v1.0.0-rc.1` (`b49ea5c33426730684bc0bb7a00922d36bfffdb7`)
 
-**Android akademik ön sürüm:** [GitHub Releases](https://github.com/onur-alkan/NetOpsField/releases)
+**Android APK indir:** [NetOpsField-1.0.0-3bd582b-release.apk](https://github.com/onur-alkan/NetOpsField/releases/download/v1.0.0-rc.1/NetOpsField-1.0.0-3bd582b-release.apk)
 
-Bu bağlantı yayımlanacak akademik Android ön sürümünün beklenen GitHub Releases sayfasıdır. APK’nın bu sayfada zaten yayımlandığı iddia edilmez. Yayımlandığında dosya bütünlüğü, aşağıdaki Android 1.0.0 bölümündeki boyut ve SHA-256 ile denetlenmelidir.
+Akademik ön sürüm sayfası: [v1.0.0-rc.1](https://github.com/onur-alkan/NetOpsField/releases/tag/v1.0.0-rc.1)
+
+Uygulama kaynağı `3bd582bc640d5378d0b2527bed62538bb895edde` commit’inde dondurulmuştur. Yayımlanan ön sürüm etiketi, kamuya açık belge commit’i `b49ea5c33426730684bc0bb7a00922d36bfffdb7` üzerindedir. APK akademik gösterim içindir, Android Debug imzalıdır ve Google Play üretim paketi değildir. Dosya bütünlüğü aşağıdaki boyut ve SHA-256 ile denetlenmelidir.
 
 Ayrıntılı belge listesi: [docs/README.md](docs/README.md)
 
@@ -37,7 +40,7 @@ npx expo start
 İki çalıştırma biçimi ayrıdır:
 
 - **Metro / Expo Go geliştirme:** Yukarıdaki komut Metro paketleyicisini başlatır. Uygulama Expo Go içinde açılır. `__DEV__` açık olduğu için boş bir veritabanına eğitim amaçlı arıza ve bakım kayıtları eklenebilir.
-- **Bağımsız Android APK:** Yayınlanan APK, Metro veya Expo Go gerektirmez. Cihaza kurulur ve doğrudan açılır. Bu derlemede `__DEV__` kapalıdır; üç statik demo cihaz görünür, arıza ve bakım kayıtları başlangıçta yoktur.
+- **Bağımsız Android APK:** Yayımlanan APK, Metro veya Expo Go gerektirmez. Cihaza kurulur ve doğrudan açılır. Bu derlemede `__DEV__` kapalıdır; üç statik demo cihaz görünür, arıza ve bakım kayıtları başlangıçta yoktur.
 
 Gösterim adımları: [docs/DEMO.md](docs/DEMO.md)
 
@@ -139,7 +142,9 @@ npm ci
 npx expo start
 ```
 
-Bağımsız Android APK bu komutlarla çalıştırılmaz. APK, GitHub Releases üzerinden yayımlandığında cihaza kurulur; Metro sunucusu gerekmez. APK’nın şu anda yayımlanmış olduğu iddia edilmez.
+Bağımsız Android APK bu komutlarla çalıştırılmaz. Yayımlanan APK doğrudan indirilir ve cihaza kurulur; Metro sunucusu gerekmez.
+
+Doğrudan indirme: [NetOpsField-1.0.0-3bd582b-release.apk](https://github.com/onur-alkan/NetOpsField/releases/download/v1.0.0-rc.1/NetOpsField-1.0.0-3bd582b-release.apk)
 
 Gereksinimler ve çalıştırma notları: [docs/INSTALLATION.md](docs/INSTALLATION.md)
 
@@ -199,9 +204,12 @@ Kanıt türleri ve sınırlar: [docs/VERIFICATION.md](docs/VERIFICATION.md)
 
 ## Android 1.0.0 akademik ön sürüm notları
 
-APK akademik gösterim içindir. Google Play üretim paketi değildir.
+`v1.0.0-rc.1` ön sürümü yayımlanmıştır. APK akademik gösterim içindir. Google Play üretim paketi değildir.
 
-- Kaynak: `3bd582bc640d5378d0b2527bed62538bb895edde`
+- Ön sürüm: [v1.0.0-rc.1](https://github.com/onur-alkan/NetOpsField/releases/tag/v1.0.0-rc.1)
+- Doğrudan APK: [NetOpsField-1.0.0-3bd582b-release.apk](https://github.com/onur-alkan/NetOpsField/releases/download/v1.0.0-rc.1/NetOpsField-1.0.0-3bd582b-release.apk)
+- Uygulama kaynağı: `3bd582bc640d5378d0b2527bed62538bb895edde`
+- Ön sürüm etiketi commit’i: `b49ea5c33426730684bc0bb7a00922d36bfffdb7`
 - Boyut: `105014927` bayt
 - SHA-256: `673711526729F418C0C2403E5D62629388057CD904DB74F9D3A98A132BB06D26`
 - İmza: Android Debug, APK Signature Scheme v2

@@ -1,6 +1,9 @@
 # NetOps Field v1.0.0 — akademik Android ön sürümü
 
-Bu not, GitHub ön sürümü yayımlanmadan önce hazırlanmıştır. Bu çalışma etiket, sürüm veya APK yüklemesi yapmaz.
+GitHub ön sürümü `v1.0.0-rc.1` yayımlanmıştır.
+
+- Ön sürüm sayfası: [https://github.com/onur-alkan/NetOpsField/releases/tag/v1.0.0-rc.1](https://github.com/onur-alkan/NetOpsField/releases/tag/v1.0.0-rc.1)
+- Doğrudan APK: [NetOpsField-1.0.0-3bd582b-release.apk](https://github.com/onur-alkan/NetOpsField/releases/download/v1.0.0-rc.1/NetOpsField-1.0.0-3bd582b-release.apk)
 
 ## Özet
 
@@ -11,14 +14,19 @@ NetOps Field 1.0.0, QR ile laboratuvar cihazı tanıma, dallanan arıza kontrol�
 | Alan | Değer |
 | --- | --- |
 | Uygulama sürümü | 1.0.0 |
-| Kaynak commit | `3bd582bc640d5378d0b2527bed62538bb895edde` |
+| Ön sürüm etiketi | `v1.0.0-rc.1` |
+| Uygulama kaynağı | `3bd582bc640d5378d0b2527bed62538bb895edde` |
+| Ön sürüm etiketi commit’i | `b49ea5c33426730684bc0bb7a00922d36bfffdb7` |
 | Paket adı | `com.onuralkan.netopsfield` |
+| APK dosyası | `NetOpsField-1.0.0-3bd582b-release.apk` |
 | APK boyutu | `105014927` bayt |
 | SHA-256 | `673711526729F418C0C2403E5D62629388057CD904DB74F9D3A98A132BB06D26` |
 | İmza | Android Debug |
 | İmza şeması | APK Signature Scheme v2 |
 
-APK bu depoda tutulmaz. Yayımlanırsa dosya bütünlüğü yukarıdaki boyut ve SHA-256 ile denetlenmelidir.
+Uygulama kaynağı `3bd582b` commit’inde dondurulmuştur. `v1.0.0-rc.1` etiketi, kamuya açık belge commit’i `b49ea5c` üzerindedir. Bu iki kimlik aynı değildir.
+
+APK bu depoda tutulmaz. İndirilen dosyanın bütünlüğü yukarıdaki boyut ve SHA-256 ile denetlenmelidir.
 
 ## Bu sürümde bulunanlar
 
@@ -34,6 +42,8 @@ APK bu depoda tutulmaz. Yayımlanırsa dosya bütünlüğü yukarıdaki boyut ve
 - Cihaz geçmişi
 - PDF arıza ve bakım raporu
 - SQLite çevrimdışı saklama
+
+Taze kurulum üç demo cihazı içerir; başlangıçta arıza veya bakım kaydı yoktur.
 
 ## Kurulum notu
 
@@ -56,4 +66,4 @@ Debug imzalı APK, akademik gösterim ve cihaz testi içindir. Google Play üret
 
 ## Ön sürüm işareti
 
-GitHub’da yayımlanırsa bu sürüm **pre-release** olarak işaretlenmelidir. Kararlı mağaza sürümü değildir.
+`v1.0.0-rc.1` GitHub’da **pre-release** olarak yayımlanmıştır. Kararlı mağaza sürümü değildir.
