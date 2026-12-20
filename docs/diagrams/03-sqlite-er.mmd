@@ -1,0 +1,56 @@
+%% Gerçek SQLite ER. devices ve ports tablosu yoktur.
+
+erDiagram
+  faults ||--o{ fault_answers : "fault_id ON DELETE CASCADE"
+  faults ||--o{ photos : "fault_id ON DELETE CASCADE"
+  maintenance_logs ||--o{ maintenance_checks : "maintenance_id ON DELETE CASCADE"
+
+  faults {
+    INTEGER id PK
+    TEXT device_id
+    TEXT fault_type_id
+    TEXT fault_type_title
+    TEXT result_id
+    TEXT result_title
+    TEXT result_description
+    TEXT recommendation
+    TEXT intervention_note
+    TEXT status
+    TEXT started_at
+    TEXT completed_at
+  }
+
+  fault_answers {
+    INTEGER id PK
+    INTEGER fault_id FK
+    TEXT step_id
+    TEXT question
+    TEXT answer
+    INTEGER sequence_no
+  }
+
+  photos {
+    INTEGER id PK
+    TEXT device_id
+    INTEGER fault_id FK
+    TEXT uri
+    TEXT created_at
+  }
+
+  maintenance_logs {
+    INTEGER id PK
+    TEXT device_id
+    TEXT completed_at
+    TEXT next_due_at
+    TEXT notes
+    TEXT notification_id
+  }
+
+  maintenance_checks {
+    INTEGER id PK
+    INTEGER maintenance_id FK
+    TEXT item_key
+    TEXT item_label
+    INTEGER is_completed
+    INTEGER sequence_no
+  }

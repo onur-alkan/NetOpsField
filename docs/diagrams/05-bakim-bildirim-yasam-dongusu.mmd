@@ -1,0 +1,31 @@
+%% Bakım kaydı ve kayıt sonrası hatırlatma
+%% Bildirim hatası veritabanı kaydını başarısız göstermez.
+
+flowchart TD
+  Form["Bakım formu"] --> Date{"Tarih geçerli mi?"}
+  Date -->|"Hayır"| Stay["Formda kalır"]
+  Stay --> Form
+  Date -->|"Evet"| Save["saveMaintenance"]
+  Save -->|"başarısız"| SaveFail["Hata, kayıt yok"]
+  SaveFail --> Form
+  Save -->|"commit başarılı"| Reconcile["Cihaz kapsamlı uzlaştırma"]
+  Reconcile -->|"başarısız"| Keep1["Bakım kaydı korunur, yeni hatırlatma yok"]
+  Reconcile -->|"başarılı"| Due{"next_due_at var mı?"}
+  Due -->|"Hayır"| Keep2["Bakım kaydı korunur, yeni hatırlatma yok"]
+  Due -->|"Evet"| Perm{"Bildirim izni var mı?"}
+  Perm -->|"Hayır"| Keep3["Bakım kaydı korunur, yeni hatırlatma yok"]
+  Perm -->|"Evet"| When["getReminderDate: 1 gün önce veya vade 09:00"]
+  When --> Found{"Zaman bulundu mu?"}
+  Found -->|"Hayır"| Keep4["Bakım kaydı korunur, yeni hatırlatma yok"]
+  Found -->|"Evet"| Sched["Bildirimi planla"]
+  Sched -->|"başarısız veya null"| Keep5["Bakım kaydı korunur, yeni hatırlatma yok"]
+  Sched -->|"notificationId"| Persist{"notification_id yazıldı mı?"}
+  Persist -->|"Evet"| Done["Cihaz detayına dönüş"]
+  Persist -->|"Hayır"| Comp["Telafi iptali denenir, garanti edilmez"]
+  Comp --> Keep6["Bakım kaydı korunur"]
+  Keep1 --> Done
+  Keep2 --> Done
+  Keep3 --> Done
+  Keep4 --> Done
+  Keep5 --> Done
+  Keep6 --> Done

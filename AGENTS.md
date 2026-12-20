@@ -275,7 +275,7 @@ Its user flow must also be tested.
 - 82 automated tests passed; 0 failures.
 - Android and iOS JavaScript exports succeeded.
 - Physical iPhone 17 Pro Expo Go acceptance performed.
-- QR camera lifecycle regression: 8/8 passed.
+- QR camera lifecycle 8/8 result is user-reported; independent native retesting is not claimed.
 - Standard fault and maintenance PDFs verified on iOS.
 - Expo Doctor: 19/20; dependency alignment deferred.
 - Android final release candidate built successfully.

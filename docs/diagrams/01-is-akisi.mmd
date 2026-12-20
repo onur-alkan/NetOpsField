@@ -1,0 +1,36 @@
+%% Genel kullanıcı ve operasyon iş akışı
+%% Düz çizgi: ekran geçişi. Kesik çizgi: kayıtların geçmişte görünmesi.
+%% Kaynaklar README.md içindedir. SVG rapor görselidir.
+
+flowchart TD
+  Login["Yerel demo giriş"] -->|"başarılı"| Dashboard["Dashboard"]
+  Dashboard -->|"isteğe bağlı"| Logout["Çıkış Yap"]
+  Logout -->|"veriler silinmez"| Login
+  Dashboard -->|"odak"| Refresh["Dashboard odaklanınca yenilenir"]
+
+  Dashboard --> FaultList["Arıza kayıtları"]
+  Dashboard --> QR["QR Tara"]
+  Dashboard --> Devices["Cihaz listesi"]
+  Dashboard --> MaintList["Bakım listesi"]
+
+  QR -->|"eşleşen cihaz"| Detail["Cihaz detayı"]
+  QR -->|"eşleşme yok"| QR
+  Devices --> Detail
+
+  Detail --> FaultStart["Arıza türü ve kontrol"]
+  Detail -->|"geçmiş"| Timeline["Cihaz geçmişi"]
+  Detail --> MaintStart["Bakım formu"]
+
+  FaultStart --> FaultDb["Sonuç, fotoğraf, SQLite arıza kaydı"]
+  MaintStart --> MaintDb["SQLite bakım kaydı ve hatırlatma"]
+  FaultDb --> ReturnDetail["Cihaz detayına dönüş"]
+  MaintDb --> ReturnDetail
+  FaultDb -.->|"kayıt görünür"| Timeline
+  MaintDb -.->|"kayıt görünür"| Timeline
+
+  FaultList --> FaultDetail["Arıza detayı"]
+  MaintList --> MaintDetail["Bakım detayı"]
+  Timeline --> FaultDetail
+  Timeline --> MaintDetail
+  FaultDetail --> FaultPdf["PDF arıza raporu"]
+  MaintDetail --> MaintPdf["PDF bakım raporu"]

@@ -1,0 +1,25 @@
+%% QR kamera yaşam döngüsü
+%% CameraView yalnızca izin, odak ve AppState active birlikte varken bağlanır.
+%% Active dönüşü tarama kilidini sıfırlamaz; izin ve odak yeniden bakılır.
+
+flowchart TD
+  Open["QR Tara açılır"] --> Perm{"Kamera izni var mı?"}
+  Perm -->|"Hayır"| Ask["İzin iste veya ayar metni"]
+  Ask --> Perm
+  Perm -->|"Evet"| Focus{"Ekran odaklı mı?"}
+  Focus -->|"Hayır: blur"| Blur["Odak temizliği scanLock=true<br/>CameraView sökülür"]
+  Focus -->|"Evet"| Active{"AppState active mi?"}
+  Active -->|"Hayır: arka plan"| Bg["CameraView sökülür<br/>kilit AppState ile sıfırlanmaz"]
+  Active -->|"Evet"| Mount["CameraView bağlanır"]
+  Mount --> Scan{"canHandleQrScan?"}
+  Scan -->|"Hayır"| Ignore["Yok sayılır, kamera koşulu değişmez"]
+  Scan -->|"Evet"| Lock["scanLock=true, scanned=true"]
+  Lock --> Match{"qrCode eşleşiyor mu?"}
+  Match -->|"Evet"| Detail["DeviceDetail"]
+  Match -->|"Hayır"| Retry["Bulunamadı, Tekrar Tara"]
+  Retry -->|"odaklıysa kilit açılır"| Mount
+  Detail --> Blur
+  Blur -->|"odak kazanımı"| Reset["Odak kazanımı: kilit, scanned, notFound sıfırlanır"]
+  Reset --> Focus
+  Bg -->|"active dönüşü"| Recheck["Kilit değişmez, izin ve odak yeniden bakılır"]
+  Recheck --> Perm

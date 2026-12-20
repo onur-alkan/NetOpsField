@@ -1,0 +1,15 @@
+%% no-port-link: on Evet/Hayır geçişi
+%% Sonuçlar olası neden dilindedir.
+
+flowchart TD
+  P1{"p1: Ethernet kablosu bağlı mı?"}
+  P1 -->|"Hayır"| R1["p-cable: Kablo bağlantısı kontrolü"]
+  P1 -->|"Evet"| P2{"p2: Link LED yanıyor mu?"}
+  P2 -->|"Evet"| P5{"p5: VLAN / uplink bilgileri kontrol edildi mi?"}
+  P2 -->|"Hayır"| P3{"p3: Alternatif kablo denendi mi?"}
+  P3 -->|"Hayır"| R2["p-alt-cable: Alternatif kablo denemesi"]
+  P3 -->|"Evet"| P4{"p4: Alternatif portta bağlantı sağlandı mı?"}
+  P4 -->|"Evet"| R3["p-port-fault: Fiziksel port sorunu olasılığı"]
+  P4 -->|"Hayır"| P5
+  P5 -->|"Evet"| R5["p-further: İleri teknik inceleme"]
+  P5 -->|"Hayır"| R4["p-vlan: VLAN / uplink doğrulaması"]

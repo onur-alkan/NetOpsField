@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="900" viewBox="0 0 860 900" role="img">
+  <rect width="860" height="900" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0F2744"/>
+    </marker>
+  </defs>
+  <style>
+    .t { font: 700 18px Arial, Helvetica, sans-serif; fill: #0F2744; }
+    .b { font: 400 18px Arial, Helvetica, sans-serif; fill: #0F172A; }
+    .l { font: 700 18px Arial, Helvetica, sans-serif; fill: #1D4ED8; }
+    .h { font: 700 18px Arial, Helvetica, sans-serif; fill: #FFFFFF; }
+    .k { font: 700 18px Arial, Helvetica, sans-serif; fill: #0F2744; }
+    .d { font: 400 18px Arial, Helvetica, sans-serif; fill: #0F172A; }
+  </style>
+  <polygon points="430,24 640,70 430,116 220,70" fill="#E8F0FE" stroke="#0F2744" stroke-width="1.6"/>
+<text class="b" x="430" y="66" text-anchor="middle">p1</text>
+<text class="b" x="430" y="86" text-anchor="middle">Ethernet kablosu bağlı mı?</text><rect x="20" y="176" width="280" height="64" rx="8" fill="#FFFFFF" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="160" y="203" text-anchor="middle">p-cable</text>
+<text class="b" x="160" y="225" text-anchor="middle">Kablo bağlantısı kontrolü</text><polygon points="640,166 820,210 640,254 460,210" fill="#E8F0FE" stroke="#0F2744" stroke-width="1.6"/>
+<text class="b" x="640" y="206" text-anchor="middle">p2</text>
+<text class="b" x="640" y="226" text-anchor="middle">Link LED yanıyor mu?</text><path d="M 220 70 L 160 70 L 160 176" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="188" y="62" text-anchor="middle">Hayır</text><path d="M 640 70 L 640 166" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="688" y="120" text-anchor="middle">Evet</text><polygon points="220,314 370,360 220,406 70,360" fill="#E8F0FE" stroke="#0F2744" stroke-width="1.6"/>
+<text class="b" x="220" y="346" text-anchor="middle">p3</text>
+<text class="b" x="220" y="366" text-anchor="middle">Alternatif kablo</text>
+<text class="b" x="220" y="386" text-anchor="middle">denendi mi?</text><polygon points="640,330 830,380 640,430 450,380" fill="#E8F0FE" stroke="#0F2744" stroke-width="1.6"/>
+<text class="b" x="640" y="366" text-anchor="middle">p5</text>
+<text class="b" x="640" y="386" text-anchor="middle">VLAN / uplink bilgileri</text>
+<text class="b" x="640" y="406" text-anchor="middle">kontrol edildi mi?</text><path d="M 460 210 L 460 292 L 220 292 L 220 314" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="330" y="284" text-anchor="middle">Hayır</text><line x1="640" y1="254" x2="640" y2="330" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="678" y="300" text-anchor="middle">Evet</text><rect x="20" y="500" width="250" height="64" rx="8" fill="#FFFFFF" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="145" y="527" text-anchor="middle">p-alt-cable</text>
+<text class="b" x="145" y="549" text-anchor="middle">Alternatif kablo denemesi</text><polygon points="310,570 490,640 310,710 130,640" fill="#E8F0FE" stroke="#0F2744" stroke-width="1.6"/>
+<text class="b" x="310" y="626" text-anchor="middle">p4</text>
+<text class="b" x="310" y="646" text-anchor="middle">Alternatif portta</text>
+<text class="b" x="310" y="666" text-anchor="middle">bağlantı sağlandı mı?</text><path d="M 70 360 L 8 360 L 8 532 L 20 532" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="42" y="404" text-anchor="middle">Hayır</text><path d="M 220 406 L 220 470 L 310 470 L 310 570" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="252" y="462" text-anchor="middle">Evet</text><rect x="20" y="800" width="320" height="64" rx="8" fill="#FFFFFF" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="180" y="827" text-anchor="middle">p-port-fault</text>
+<text class="b" x="180" y="849" text-anchor="middle">Fiziksel port sorunu olasılığı</text><path d="M 310 710 L 310 750 L 180 750 L 180 800" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="250" y="742" text-anchor="middle">Evet</text><path d="M 490 640 L 530 640 L 530 468 L 424 468 L 424 380 L 450 380" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="496" y="548" text-anchor="middle">Hayır</text><rect x="500" y="700" width="170" height="80" rx="8" fill="#FFFFFF" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="585" y="724" text-anchor="middle">p-further</text>
+<text class="b" x="585" y="746" text-anchor="middle">İleri teknik</text>
+<text class="b" x="585" y="768" text-anchor="middle">inceleme</text><rect x="690" y="700" width="160" height="80" rx="8" fill="#FFFFFF" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="770" y="724" text-anchor="middle">p-vlan</text>
+<text class="b" x="770" y="746" text-anchor="middle">VLAN / uplink</text>
+<text class="b" x="770" y="768" text-anchor="middle">doğrulaması</text><path d="M 640 430 L 585 430 L 585 700" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="620" y="560" text-anchor="middle">Evet</text><path d="M 830 380 L 848 380 L 848 660 L 770 660 L 770 700" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="800" y="412" text-anchor="middle">Hayır</text>
+</svg>

@@ -1,0 +1,21 @@
+%% Katmanlı mimari ve gerçek veri ilişkileri
+%% Seri katman zinciri yoktur. Backend veya bulut yoktur.
+
+flowchart TB
+  UI["Ekranlar ve AppNavigator"]
+  Catalog["JavaScript katalog ve kurallar"]
+  Repo["Repository katmanı"]
+  Services["Servisler: photoStorage, reminder, notification, report"]
+  DB["SQLite: kayıtlar ve fotoğraf URI"]
+  FS["Cihaz dosya sistemi: görüntü dosyaları"]
+  OS["İşletim sistemi: bildirim ve PDF paylaşımı"]
+
+  UI -->|"okur"| Catalog
+  UI -->|"okur / yazar"| Repo
+  UI -->|"çağırır"| Services
+  Services -->|"hatırlatma okur / yazar"| Repo
+  Repo -->|"okur / yazar"| DB
+  Repo -->|"cihaz adı"| Catalog
+  Services -->|"photoStorage dosya yazar"| FS
+  DB -->|"photos.uri"| FS
+  Services -->|"bildirim / PDF"| OS

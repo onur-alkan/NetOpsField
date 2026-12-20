@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="1220" viewBox="0 0 860 1220" role="img">
+  <rect width="860" height="1220" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0F2744"/>
+    </marker>
+  </defs>
+  <style>
+    .t { font: 700 18px Arial, Helvetica, sans-serif; fill: #0F2744; }
+    .b { font: 400 18px Arial, Helvetica, sans-serif; fill: #0F172A; }
+    .l { font: 700 18px Arial, Helvetica, sans-serif; fill: #1D4ED8; }
+    .h { font: 700 18px Arial, Helvetica, sans-serif; fill: #FFFFFF; }
+    .k { font: 700 18px Arial, Helvetica, sans-serif; fill: #0F2744; }
+    .d { font: 400 18px Arial, Helvetica, sans-serif; fill: #0F172A; }
+  </style>
+  <rect x="280" y="16" width="300" height="44" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="430" y="44" text-anchor="middle">Bakım formu</text><line x1="430" y1="60" x2="430" y2="84" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><polygon points="430,90 555,124 430,158 305,124" fill="#E8F0FE" stroke="#0F2744" stroke-width="1.6"/>
+<text class="b" x="430" y="130" text-anchor="middle">Tarih geçerli mi?</text><rect x="28" y="104" width="200" height="44" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="128" y="132" text-anchor="middle">Formda kalır</text><line x1="305" y1="124" x2="228" y2="124" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="266" y="116" text-anchor="middle">Hayır</text><path d="M 128 104 L 128 38 L 280 38" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><line x1="430" y1="158" x2="430" y2="182" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="468" y="176" text-anchor="middle">Evet</text><rect x="280" y="182" width="300" height="44" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="430" y="210" text-anchor="middle">saveMaintenance</text><polygon points="430,244 555,278 430,312 305,278" fill="#E8F0FE" stroke="#0F2744" stroke-width="1.6"/>
+<text class="b" x="430" y="284" text-anchor="middle">Kayıt başarılı mı?</text><line x1="430" y1="226" x2="430" y2="244" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><rect x="28" y="258" width="200" height="44" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="128" y="286" text-anchor="middle">Hata, kayıt yok</text><line x1="305" y1="278" x2="228" y2="278" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="266" y="270" text-anchor="middle">Hayır</text><path d="M 128 302 L 128 326 L 12 326 L 12 38 L 280 38" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><line x1="430" y1="312" x2="430" y2="336" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="468" y="328" text-anchor="middle">Evet</text><rect x="240" y="336" width="380" height="48" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="430" y="366" text-anchor="middle">Cihaz kapsamlı uzlaştırma</text><polygon points="430,402 565,436 430,470 295,436" fill="#E8F0FE" stroke="#0F2744" stroke-width="1.6"/>
+<text class="b" x="430" y="442" text-anchor="middle">Uzlaştırma başarılı mı?</text><line x1="430" y1="384" x2="430" y2="402" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><rect x="28" y="412" width="230" height="56" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="143" y="435" text-anchor="middle">Bakım kaydı korunur</text>
+<text class="b" x="143" y="457" text-anchor="middle">yeni hatırlatma yok</text><line x1="295" y1="436" x2="258" y2="436" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="276" y="404" text-anchor="middle">Hayır</text><line x1="430" y1="470" x2="430" y2="494" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="468" y="486" text-anchor="middle">Evet</text><polygon points="430,500 555,534 430,568 305,534" fill="#E8F0FE" stroke="#0F2744" stroke-width="1.6"/>
+<text class="b" x="430" y="540" text-anchor="middle">next_due_at var mı?</text><rect x="630" y="506" width="210" height="56" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="735" y="529" text-anchor="middle">Bakım kaydı korunur</text>
+<text class="b" x="735" y="551" text-anchor="middle">yeni hatırlatma yok</text><line x1="555" y1="534" x2="630" y2="534" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="592" y="526" text-anchor="middle">Hayır</text><line x1="430" y1="568" x2="430" y2="592" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="468" y="584" text-anchor="middle">Evet</text><polygon points="430,598 555,632 430,666 305,632" fill="#E8F0FE" stroke="#0F2744" stroke-width="1.6"/>
+<text class="b" x="430" y="638" text-anchor="middle">Bildirim izni var mı?</text><rect x="28" y="608" width="230" height="56" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="143" y="631" text-anchor="middle">Bakım kaydı korunur</text>
+<text class="b" x="143" y="653" text-anchor="middle">yeni hatırlatma yok</text><line x1="305" y1="632" x2="258" y2="632" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="282" y="600" text-anchor="middle">Hayır</text><line x1="430" y1="666" x2="430" y2="690" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="468" y="682" text-anchor="middle">Evet</text><rect x="250" y="690" width="360" height="56" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="430" y="713" text-anchor="middle">getReminderDate</text>
+<text class="b" x="430" y="735" text-anchor="middle">1 gün önce veya vade 09:00</text><polygon points="430,764 545,798 430,832 315,798" fill="#E8F0FE" stroke="#0F2744" stroke-width="1.6"/>
+<text class="b" x="430" y="804" text-anchor="middle">Zaman bulundu mu?</text><line x1="430" y1="746" x2="430" y2="764" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><rect x="28" y="774" width="230" height="56" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="143" y="797" text-anchor="middle">Bakım kaydı korunur</text>
+<text class="b" x="143" y="819" text-anchor="middle">yeni hatırlatma yok</text><line x1="315" y1="798" x2="258" y2="798" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="286" y="766" text-anchor="middle">Hayır</text><line x1="430" y1="832" x2="430" y2="856" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="468" y="848" text-anchor="middle">Evet</text><rect x="280" y="856" width="300" height="44" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="430" y="884" text-anchor="middle">Bildirimi planla</text><polygon points="430,918 555,952 430,986 305,952" fill="#E8F0FE" stroke="#0F2744" stroke-width="1.6"/>
+<text class="b" x="430" y="958" text-anchor="middle">Planlama başarılı mı?</text><line x1="430" y1="900" x2="430" y2="918" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><rect x="28" y="928" width="230" height="56" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="143" y="951" text-anchor="middle">Bakım kaydı korunur</text>
+<text class="b" x="143" y="973" text-anchor="middle">yeni hatırlatma yok</text><line x1="305" y1="952" x2="258" y2="952" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="282" y="920" text-anchor="middle">Hayır</text><line x1="430" y1="986" x2="430" y2="1014" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="468" y="1002" text-anchor="middle">Evet</text><polygon points="430,1014 590,1050 430,1086 270,1050" fill="#E8F0FE" stroke="#0F2744" stroke-width="1.6"/>
+<text class="b" x="430" y="1056" text-anchor="middle">notification_id yazıldı mı?</text><rect x="640" y="1022" width="200" height="56" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="740" y="1045" text-anchor="middle">Telafi iptali denenir</text>
+<text class="b" x="740" y="1067" text-anchor="middle">garanti edilmez</text><line x1="590" y1="1050" x2="640" y2="1050" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><text class="l" x="615" y="1018" text-anchor="middle">Hayır</text><rect x="250" y="1136" width="360" height="48" rx="8" fill="#F8FAFC" stroke="#0F2744" stroke-width="1.6"/>
+<text class="t" x="430" y="1166" text-anchor="middle">Cihaz detayına dönüş</text><line x1="430" y1="1086" x2="430" y2="1136" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><path d="M 28 440 L 12 440 L 12 1160 L 250 1160" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><path d="M 28 636 L 12 636" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><path d="M 28 802 L 12 802" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><path d="M 28 956 L 12 956" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><path d="M 840 534 L 848 534 L 848 1160 L 610 1160" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/><path d="M 840 1050 L 848 1050" fill="none" stroke="#0F2744" stroke-width="1.7" marker-end="url(#arrow)"/>
+</svg>
